@@ -1,0 +1,30 @@
+body.theme-darknet {
+  --theme-bg-main: #050505;
+  --theme-text-main: #f9fafb;
+  --theme-panel-bg: #111;
+  --theme-panel-border: #333;
+  --theme-accent: #f87171;
+}
+
+body.theme-darknet {
+  background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #050505 48%, #000 100%);
+  color: var(--theme-text-main);
+}
+
+body.theme-darknet .video-panel,
+body.theme-darknet .chat-container,
+body.theme-darknet .control-bar {
+  background: var(--theme-panel-bg);
+  border-color: var(--theme-panel-border);
+}
+
+body.theme-darknet .call-toggle,
+body.theme-darknet .contract-btn,
+body.theme-darknet .gesture-toggle {
+  border-color: rgba(248, 113, 113, 0.58);
+}
+
+body.theme-darknet .chat-message.system {
+  color: #9ca3af !important;
+  font-style: italic;
+}

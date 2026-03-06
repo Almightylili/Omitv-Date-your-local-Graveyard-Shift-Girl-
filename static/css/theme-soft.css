@@ -1,0 +1,100 @@
+body.theme-soft {
+  --soft-bg-start: #fff7fb;
+  --soft-bg-mid: #ffe9f5;
+  --soft-bg-end: #ffe0f0;
+  --soft-panel-bg: rgba(255, 251, 255, 0.86);
+  --soft-panel-border: rgba(244, 169, 206, 0.58);
+  --soft-text: #532642;
+  --soft-accent: #ff5ea6;
+}
+
+body.theme-soft {
+  background: url("/static/backgrounds/soft-bg-main.gif") center center / cover no-repeat fixed !important;
+  color: var(--soft-text);
+}
+
+body.theme-soft #app {
+  background: url("/static/backgrounds/soft-bg-main.gif") center center / cover no-repeat fixed !important;
+}
+
+@media (max-width: 900px) {
+  body.theme-soft {
+    background-image:
+      url("/static/backgrounds/soft-bg-mobile.gif"),
+      url("/static/backgrounds/soft-bg-main.gif");
+    background-position: center center, center center;
+    background-size: cover, cover;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: scroll, scroll;
+  }
+
+  body.theme-soft #app {
+    background-image:
+      url("/static/backgrounds/soft-bg-mobile.gif"),
+      url("/static/backgrounds/soft-bg-main.gif");
+    background-position: center center, center center;
+    background-size: cover, cover;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: scroll, scroll;
+  }
+}
+
+body.theme-soft #app h1 {
+  color: #8a204f;
+  text-shadow: 0 0 14px rgba(255, 123, 185, 0.45);
+}
+
+body.theme-soft .video-panel,
+body.theme-soft .chat-container,
+body.theme-soft .control-bar {
+  background: var(--soft-panel-bg) !important;
+  border-color: var(--soft-panel-border) !important;
+  box-shadow: 0 12px 28px rgba(255, 145, 193, 0.2);
+}
+
+body.theme-soft .video-header,
+body.theme-soft .chat-header {
+  background: rgba(255, 236, 246, 0.76);
+  color: var(--soft-text);
+  border-bottom-color: rgba(244, 169, 206, 0.48);
+}
+
+body.theme-soft .chat-message.system {
+  color: #b83280 !important;
+}
+
+body.theme-soft .chat-message.ghost {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 115, 179, 0.25);
+}
+
+body.theme-soft .call-toggle,
+body.theme-soft .contract-btn,
+body.theme-soft .gesture-toggle {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 227, 241, 0.9));
+  border-color: rgba(255, 101, 173, 0.56);
+  color: #6f1d49;
+  box-shadow: 0 0 12px rgba(255, 122, 186, 0.3);
+}
+
+body.theme-soft .call-toggle.connected {
+  background: #b1111d;
+  border-color: rgba(239, 68, 68, 0.88);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(177, 17, 29, 0.42);
+}
+
+body.theme-soft #noise-canvas {
+  mix-blend-mode: soft-light;
+}
+
+body.theme-soft .status-dot.online {
+  background: #ff5ea6;
+  box-shadow: 0 0 8px rgba(255, 94, 166, 0.75);
+}
+
+body.theme-soft .theme-dev-toggle {
+  border-color: rgba(255, 114, 180, 0.55);
+  color: #7e1c50;
+  background: rgba(255, 245, 251, 0.9);
+}

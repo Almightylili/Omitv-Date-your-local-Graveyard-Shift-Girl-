@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmiTV — Intro</title>
+
+  <style>
+    @font-face {
+      font-family: "DotDigital";
+      src: url("/static/fonts/bold_dot_digital-7.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      font-family: Arial, sans-serif;
+    }
+
+    /* --- Overlay container --- */
+    #landing-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+
+    #landing-overlay::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: black;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      z-index: 1001;
+    }
+
+    #landing-overlay.fade-to-black::after {
+      opacity: 1;
+    }
+
+    /* --- Video --- */
+    #landing-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: default;
+    }
+
+    #landing-video.ready-to-enter {
+      cursor: pointer;
+    }
+
+    #enter-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 0 10px;
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: #8f8f8f;
+      text-shadow: 0 0 6px rgba(170, 170, 170, 0.35);
+      font-family: "DotDigital", monospace;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+      transition: opacity 0.4s ease;
+    }
+
+    #enter-hint.visible {
+      opacity: 1;
+      animation: neonPulse 1.8s ease-in-out infinite;
+    }
+
+    #audio-hint {
+      position: fixed;
+      right: 3%;
+      top: 4%;
+      left: auto;
+      transform: none;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: #f0f0f0;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+      transition: opacity 0.25s ease;
+    }
+
+    #audio-hint.visible {
+      opacity: 1;
+    }
+
+    @keyframes neonPulse {
+      0% {
+        color: #8f8f8f;
+        text-shadow: 0 0 6px rgba(170, 170, 170, 0.35);
+        opacity: 0.45;
+      }
+      50% {
+        color: #ff3ea5;
+        text-shadow:
+          0 0 6px rgba(255, 62, 165, 0.75),
+          0 0 14px rgba(255, 62, 165, 0.55),
+          0 0 22px rgba(255, 62, 165, 0.45);
+        opacity: 1;
+      }
+      100% {
+        color: #8f8f8f;
+        text-shadow: 0 0 6px rgba(170, 170, 170, 0.35);
+        opacity: 0.45;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div id="landing-overlay">
+    <video
+      id="landing-video"
+      src="/static/intro.mp4"
+      autoplay
+      playsinline
+    ></video>
+    <p id="audio-hint">Autoplay with sound was blocked. Click anywhere to enable sound.</p>
+    <p id="enter-hint">Click anywhere to start...</p>
+  </div>
+
+  <script>
+    const overlay = document.getElementById("landing-overlay");
+    const video = document.getElementById("landing-video");
+    const audioHint = document.getElementById("audio-hint");
+    const enterHint = document.getElementById("enter-hint");
+    let introFinished = false;
+    let navigating = false;
+    let audioBlocked = false;
+
+    function goNext() {
+      if (!introFinished || navigating) return;
+      navigating = true;
+      overlay.classList.add("fade-to-black");
+      setTimeout(() => {
+        window.location.href = "/lobby";
+      }, 900);
+    }
+
+    async function playIntro() {
+      video.muted = false;
+      try {
+        await video.play();
+        audioBlocked = false;
+        audioHint.classList.remove("visible");
+      } catch (err) {
+        // 部分浏览器会阻止无交互有声自动播放，回退为静音自动播放
+        video.muted = true;
+        audioBlocked = true;
+        audioHint.classList.add("visible");
+        try {
+          await video.play();
+        } catch (_) {
+          // 如果还失败，就等待浏览器下一次自动尝试
+        }
+      }
+    }
+
+    video.addEventListener("ended", () => {
+      introFinished = true;
+      video.pause();
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = Math.max(video.duration - 0.03, 0);
+      }
+      video.classList.add("ready-to-enter");
+      enterHint.classList.add("visible");
+    });
+
+    overlay.addEventListener("click", async () => {
+      if (!introFinished) {
+        if (audioBlocked && video.muted) {
+          video.muted = false;
+          try {
+            await video.play();
+            audioBlocked = false;
+            audioHint.classList.remove("visible");
+          } catch (_) {
+            video.muted = true;
+          }
+        }
+        return;
+      }
+      goNext();
+    });
+
+    playIntro();
+  </script>
+
+</body>
+</html>

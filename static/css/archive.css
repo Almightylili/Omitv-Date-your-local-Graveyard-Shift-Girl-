@@ -1,0 +1,377 @@
+/* =============== Archive 货架 Overlay =============== */
+
+.archive-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #111 0%, #000 55%, #050505 100%);
+  color: #f9fafb;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  font-family: "NormalFont", sans-serif;
+  overflow: hidden;
+}
+
+.archive-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.archive-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+  flex-shrink: 0;  /* ← 防止 header 被挤压 */
+}
+
+.archive-title {
+  font-family: "HorrorFont", sans-serif;
+  font-size: 1.92rem;  /* 1.6 * 1.2 */
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.archive-meta {
+  font-size: 0.96rem;  /* 0.8 * 1.2 */
+  opacity: 0.7;
+  text-align: right;
+}
+
+.archive-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 24px;  /* 20 * 1.2 */
+  align-items: flex-start;
+  align-content: flex-start;
+  max-width: 100%;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-right: 10px;  /* 8 * 1.2 */
+  padding-bottom: 14px;  /* 12 * 1.2 */
+  min-height: 360px;  /* 300 * 1.2 */
+}
+
+/* 美化滚动条 */
+.archive-grid::-webkit-scrollbar {
+  height: 8px;
+}
+
+.archive-grid::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.archive-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+.archive-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.archive-slot {
+  border-radius: 10px;
+  border: 1px dashed #444;
+  width: 312px;  /* 260 * 1.2 */
+  flex-shrink: 0;
+  background: radial-gradient(circle at top, #111 0%, #050505 60%, #000 100%);
+  padding: 12px 14px;  /* 10/12 * 1.2 */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: visible;
+  min-height: 336px;  /* 280 * 1.2 */
+}
+
+/* 响应式调整 */
+@media (max-width: 1024px) {
+  .archive-slot {
+    width: 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .archive-slot {
+    width: 180px;
+  }
+  .archive-stills-row .archive-thumb {
+    max-width: 60px;
+  }
+}
+
+.archive-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.02) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.archive-slot.locked {
+  opacity: 0.35;
+}
+
+/* Archive 里已解锁角色的小图 + hover 文本 */
+.archive-portrait {
+  margin-top: 8px;
+}
+
+.archive-thumb {
+  position: relative;
+  width: 100%;
+  max-width: 90px;  /* 75 * 1.2 */
+  aspect-ratio: 3 / 4;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+}
+
+.archive-thumb.hidden {
+  display: none;
+}
+
+.archive-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.85) contrast(1.1);
+  transition: transform 0.25s ease-out, filter 0.25s ease-out;
+}
+
+/* 小画廊横向排布 */
+.archive-stills-row {
+  margin-top: 10px;  /* 8 * 1.2 */
+  display: flex;
+  gap: 7px;  /* 6 * 1.2 */
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+/* 让 nun 的小缩略图再小一点，可以在格子里面排 2~3 张 */
+.archive-stills-row .archive-thumb {
+  max-width: 96px;   /* 80 * 1.2 */
+  flex-shrink: 0;
+  min-width: 90px;   /* 75 * 1.2 */
+}
+
+/* 右侧的大图 + 文案面板 */
+.archive-detail-panel {
+  position: absolute;  /* ← 绝对定位 */
+  bottom: 90px;  /* ← 距离底部 footer 的距离 */
+  right: 32px;  /* ← 距离右边的距离 */
+  width: 720px;  /* ← 16:9 横向，宽 720px */
+  aspect-ratio: 16 / 9;  /* ← 16:9 比例 */
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(5, 5, 5, 0.96);
+  border: 1px solid rgba(248, 113, 113, 0.7);
+  box-shadow: 0 0 24px rgba(248, 113, 113, 0.35);
+  z-index: 10;  /* ← 确保在其他元素上方 */
+  display: none; /* 默认隐藏，点击缩略图后再显示 */
+  /* 内部用 flex 横向排列：左边图片，右边文案 */
+  gap: 16px;
+  align-items: stretch;
+}
+
+.archive-detail-panel.show {
+  display: flex;
+}
+
+/* 美化 detail panel 的滚动条 */
+.archive-detail-panel::-webkit-scrollbar {
+  height: 6px;
+}
+
+.archive-detail-panel::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.archive-detail-panel::-webkit-scrollbar-thumb {
+  background: rgba(248, 113, 113, 0.4);
+  border-radius: 3px;
+}
+
+.archive-detail-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(248, 113, 113, 0.6);
+}
+
+.archive-detail-image-wrapper {
+  width: 45%;  /* ← 左边占 45% */
+  aspect-ratio: auto;  /* ← 根据容器高度自动调整 */
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+#archive-detail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.85) contrast(1.1);
+}
+
+/* 右侧文案容器 */
+.archive-detail-info {
+  flex: 1;  /* ← 占用剩余空间 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* 垂直居中 */
+  align-items: center;        /* 水平居中 */
+  text-align: center;
+  gap: 10px;
+  overflow-y: auto;  /* ← 内容过多可滚动 */
+}
+
+.archive-detail-text {
+  font-size: 1.12rem;  /* 放大便于阅读 */
+  line-height: 1.5;
+  margin: 0;
+  color: rgba(229, 231, 235, 0.82); /* 柔和灰色 */
+}
+
+.archive-detail-meta {
+  font-size: 0.92rem;
+  opacity: 0.75;
+  text-align: right;
+  margin: 0;
+  color: rgba(229, 231, 235, 0.7);
+  align-self: flex-end;   /* 贴右侧 */
+  margin-left: auto;
+  margin-top: auto;       /* 贴到底部 */
+}
+
+/* 左右导航箭头 */
+.archive-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: rgba(248, 113, 113, 0.6);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.25s ease;
+  z-index: 15;
+}
+
+.archive-nav-arrow:hover {
+  color: rgba(248, 113, 113, 1);
+  transform: translateY(-50%) scale(1.2);
+}
+
+.archive-nav-prev {
+  left: 8px;
+}
+
+.archive-nav-next {
+  right: 8px;
+}
+
+
+/* hover 上去出现的文字层 */
+.archive-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.88) 60%
+  );
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.archive-thumb-text {
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+}
+
+/* hover 效果：图略微放大，文字显现 */
+.archive-thumb:hover img {
+  transform: scale(1.05);
+  filter: grayscale(0.2) contrast(1.2);
+}
+
+.archive-thumb:hover .archive-thumb-overlay {
+  opacity: 1;
+}
+
+
+.archive-slot.locked .archive-tag,
+.archive-slot.locked .archive-name {
+  filter: blur(1px);
+}
+
+.archive-name {
+  font-size: 1.08rem;  /* 0.9 * 1.2 */
+  margin-bottom: 5px;  /* 4 * 1.2 */
+}
+
+.archive-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.archive-tag {
+  font-size: 0.78rem;  /* 0.65 * 1.2 */
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #444;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.archive-metric {
+  font-size: 0.84rem;  /* 0.7 * 1.2 */
+  opacity: 0.8;
+}
+
+.archive-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.96rem;  /* 0.8 * 1.2 */
+  opacity: 0.8;
+  flex-shrink: 0;
+  margin-top: 19px;  /* 16 * 1.2 */
+  padding-top: 14px;  /* 12 * 1.2 */
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.archive-hint {
+  font-size: 0.96rem;  /* 0.8 * 1.2 */
+  opacity: 0.7;
+}

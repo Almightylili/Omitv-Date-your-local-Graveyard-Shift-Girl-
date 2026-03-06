@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding Preview</title>
+  <style>
+    @font-face {
+      font-family: "DotDigital";
+      src: url("/static/fonts/bold_dot_digital-7.ttf") format("truetype");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "VCR";
+      src: url("/static/fonts/VCR.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    :root {
+      --pink-1: #ff36b1;
+      --pink-2: #ff87df;
+      --pink-3: #ff43be;
+      --bg: #050505;
+      --text: #f3f3f3;
+      --pet-idle-size: clamp(98px, 7vw, 112px);
+      --soft-bg-main: url("/static/backgrounds/soft-bg-main.gif");
+      --soft-bg-mobile: url("/static/backgrounds/soft-bg-mobile.gif");
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--soft-bg-main) center center / cover no-repeat fixed;
+      color: var(--text);
+      font-family: "DotDigital", monospace;
+      cursor: url("/static/ui/cursor-default-64.png") 16 16, auto;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 63, 163, 0.16), transparent 34%),
+        radial-gradient(circle at 85% 12%, rgba(166, 89, 255, 0.12), transparent 33%),
+        radial-gradient(circle at 50% 82%, rgba(255, 40, 142, 0.11), transparent 38%),
+        var(--soft-bg-main) center center / cover no-repeat fixed;
+    }
+
+    .lobby-preview {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: #000;
+    }
+
+    .lobby-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000;
+    }
+
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(36, 16, 33, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    @media (max-width: 900px) {
+      html, body {
+        background-image: var(--soft-bg-mobile), var(--soft-bg-main);
+        background-position: center center, center center;
+        background-size: cover, cover;
+        background-repeat: no-repeat, no-repeat;
+        background-attachment: scroll, scroll;
+      }
+
+      .stage {
+        background:
+          radial-gradient(circle at 18% 15%, rgba(255, 63, 163, 0.16), transparent 34%),
+          radial-gradient(circle at 85% 12%, rgba(166, 89, 255, 0.12), transparent 33%),
+          radial-gradient(circle at 50% 82%, rgba(255, 40, 142, 0.11), transparent 38%),
+          var(--soft-bg-mobile) center center / cover no-repeat scroll,
+          var(--soft-bg-main) center center / cover no-repeat scroll;
+      }
+    }
+
+    .onboarding-modal {
+      position: relative;
+      width: min(92vw, 560px);
+      max-width: 560px;
+      aspect-ratio: 560 / 360;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+      color: #f3f3f3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      isolation: isolate;
+      animation: onboard-float 5.6s ease-in-out infinite;
+    }
+
+    @keyframes onboard-float {
+      0% {
+        transform: translateY(-10px);
+      }
+      50% {
+        transform: translateY(10px);
+      }
+      100% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .onboarding-modal::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("/static/ui/onboarding-frame.svg") center / 100% 100% no-repeat;
+      z-index: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.55));
+    }
+
+    .onboarding-modal::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 22px;
+      z-index: -1;
+      pointer-events: none;
+      filter:
+        blur(16px)
+        drop-shadow(0 0 12px rgba(255, 56, 173, 0.85))
+        drop-shadow(0 0 30px rgba(255, 92, 198, 0.62));
+      background:
+        radial-gradient(50% 34% at 50% 0%, rgba(255, 110, 214, 0.55), rgba(255, 110, 214, 0) 100%),
+        radial-gradient(50% 34% at 50% 100%, rgba(255, 76, 188, 0.45), rgba(255, 76, 188, 0) 100%),
+        radial-gradient(34% 50% at 0% 50%, rgba(255, 58, 173, 0.52), rgba(255, 58, 173, 0) 100%),
+        radial-gradient(34% 50% at 100% 50%, rgba(255, 120, 220, 0.52), rgba(255, 120, 220, 0) 100%);
+      opacity: 1;
+    }
+
+    .onboarding-content {
+      position: relative;
+      z-index: 1;
+      width: min(78%, 420px);
+      max-height: min(72vh, 300px);
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    #identity-modal {
+      aspect-ratio: 560 / 430;
+    }
+
+    #identity-modal .onboarding-content {
+      width: min(88%, 480px);
+      max-height: none;
+      overflow: visible;
+      padding: 10px 4px 8px;
+    }
+
+    #identity-modal .onboarding-title {
+      margin-top: 22px;
+      transform: translateY(10px);
+    }
+
+    #identity-modal .identity-field,
+    #identity-modal .onboarding-actions {
+      transform: translateY(15px);
+    }
+
+    .onboarding-title {
+      margin: 0 0 14px 0;
+      font-size: 2.3rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c7eddb;
+      text-shadow:
+        0 0 2px rgba(199, 237, 219, 0.82),
+        0 0 8px rgba(41, 132, 106, 0.7),
+        0 0 14px rgba(18, 82, 65, 0.56);
+      font-family: "VCR", "DotDigital", monospace;
+    }
+
+    .onboarding-desc {
+      margin: 0 0 18px 0;
+      line-height: 1.55;
+      color: #d8d8d8;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .onboarding-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .identity-field {
+      margin: 0 0 12px 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .identity-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      color: #ff4fd8;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(255, 79, 216, 0.32);
+    }
+
+    .identity-input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(12, 12, 12, 0.9);
+      color: #f5f5f5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: "DotDigital", monospace;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      outline: none;
+      text-align: center;
+    }
+
+    .identity-input:focus {
+      border-color: rgba(255, 79, 216, 0.72);
+      box-shadow: 0 0 0 2px rgba(255, 79, 216, 0.16);
+    }
+
+    .identity-note {
+      margin: 0;
+      min-height: 20px;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: #ffcfe9;
+      text-align: center;
+    }
+
+    #identity-modal .onboarding-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    #identity-modal .onboarding-actions .onboarding-btn {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      letter-spacing: 0.09em;
+      color: #8b5a2b;
+    }
+
+    .identity-note.error {
+      color: #ff8fbf;
+    }
+
+    .identity-note.success {
+      color: #8b5a2b;
+    }
+
+    .identity-bind-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: #8b5a2b;
+      border-style: dashed;
+    }
+
+    .identity-bind-btn:hover {
+      background: rgba(255, 79, 216, 0.12);
+      border-color: rgba(255, 79, 216, 0.55);
+    }
+
+    #first-use-modal .onboarding-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transform: translateY(38px);
+      padding-bottom: 43px;
+    }
+
+    #first-use-modal .onboarding-actions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 45px;
+      justify-content: center;
+      gap: 80px;
+      padding: 0 18px;
+    }
+
+    #first-use-modal .onboarding-actions .onboarding-btn {
+      width: 150px;
+      color: #7a4b2a;
+    }
+
+    #first-use-modal .onboarding-actions .onboarding-btn:first-child {
+      line-height: 1.35;
+    }
+
+    #first-use-modal .onboarding-actions .onboarding-btn:hover {
+      color: #fff;
+      border-width: 2px;
+    }
+
+    .onboarding-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: #c7eddb;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: url("/static/ui/cursor-hover-64.png") 16 16, pointer;
+      font-family: "DotDigital", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .onboarding-btn:hover {
+      background: rgba(255, 79, 216, 0.18);
+      border-color: rgba(255, 79, 216, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .onboarding-guide {
+      margin: 0 0 18px 18px;
+      padding: 0;
+      line-height: 1.6;
+      color: #dcdcdc;
+      font-size: 0.88rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .tutorial-pet {
+      position: fixed;
+      right: -6px;
+      top: 78%;
+      transform: translateY(-50%);
+      z-index: 40;
+      width: 340px;
+      height: 220px;
+      pointer-events: auto;
+    }
+
+    .pet-idle {
+      position: absolute;
+      right: 12px;
+      top: 96px;
+      width: var(--pet-idle-size);
+      height: var(--pet-idle-size);
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(255, 79, 216, 0.6));
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .pet-full-wrap {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pet-full {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(255, 79, 216, 0.72));
+    }
+
+    .pet-bubble {
+      width: 248px;
+      min-height: 98px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(8, 8, 8, 0.88);
+      color: #e8e8e8;
+      line-height: 1.5;
+      letter-spacing: 0.05em;
+      font-size: 0.78rem;
+      box-shadow: 0 0 14px rgba(255, 79, 216, 0.28);
+    }
+
+    .pet-help-title {
+      margin: 0 0 10px 0;
+      font-size: 0.86rem;
+      color: #f4f4f4;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .pet-help-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .pet-help-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(33, 18, 33, 0.88);
+      color: #ececec;
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+      font-family: "DotDigital", monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      cursor: url("/static/ui/cursor-hover-64.png") 16 16, pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .pet-help-btn:hover {
+      background: rgba(255, 79, 216, 0.2);
+      border-color: rgba(255, 79, 216, 0.65);
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 79, 216, 0.35);
+    }
+
+    .pet-help-btn.close {
+      color: #ffd3ee;
+      background: rgba(46, 20, 46, 0.92);
+    }
+
+    .tutorial-pet:hover .pet-full-wrap {
+      display: flex;
+    }
+
+    .tutorial-pet:hover .pet-idle {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+
+    .tutorial-pet.pet-intro-mode {
+      right: auto;
+      top: 0;
+      transform: none;
+      width: 128px;
+      height: 128px;
+      z-index: 92;
+      pointer-events: none;
+    }
+
+    .tutorial-pet.pet-intro-mode .pet-idle {
+      display: none;
+    }
+
+    .tutorial-pet.pet-intro-mode .pet-full-wrap {
+      display: flex;
+      right: auto;
+      bottom: auto;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tutorial-pet.pet-intro-mode .pet-bubble {
+      display: none;
+    }
+
+    .tutorial-pet.pet-intro-mode .pet-full {
+      width: 120px;
+      height: 120px;
+      filter: drop-shadow(0 0 14px rgba(255, 79, 216, 0.78));
+    }
+
+    .bait-layout {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .bait-layout.suspended {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .bait-side-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 0 16px;
+      margin-top: 58px;
+    }
+
+    .ad-slot {
+      position: relative;
+      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 0;
+      background: #0f0f0f;
+      overflow: hidden;
+      padding: 0;
+      cursor: url("/static/ui/cursor-hover-64.png") 16 16, pointer;
+      box-shadow: 0 0 10px rgba(255, 79, 216, 0.22);
+      animation: adWobble 3.4s ease-in-out infinite;
+      isolation: isolate;
+      transition: left 0.2s ease, top 0.2s ease;
+    }
+
+    .ad-slot::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      mix-blend-mode: screen;
+      pointer-events: none;
+      opacity: 0.3;
+      z-index: 2;
+    }
+
+    .ad-slot:nth-child(2n) {
+      animation-delay: -1.4s;
+    }
+
+    .ad-slot.ad-side-rect {
+      width: clamp(220px, 20vw, 330px);
+      aspect-ratio: 1.85 / 1;
+    }
+
+    .ad-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      filter: contrast(1.26) saturate(1.08);
+      display: block;
+    }
+
+    .ad-slot.ad-missing .ad-media {
+      opacity: 0;
+    }
+
+    .ad-slot.ad-missing {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 77, 171, 0.2), transparent 40%),
+        linear-gradient(135deg, #121212 0%, #2b1d2f 45%, #111111 100%);
+    }
+
+    .ad-copy {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.86));
+      color: #f5f5f5;
+      z-index: 3;
+      text-align: left;
+    }
+
+    .ad-headline {
+      font-size: 0.58rem;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-shadow: 0 0 6px rgba(255, 79, 216, 0.32);
+      display: block;
+    }
+
+    .ad-cta {
+      font-size: 0.52rem;
+      color: #ffc9ef;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .ad-close-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 4;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      background: rgba(0, 0, 0, 0.72);
+      color: #f5f5f5;
+      font-family: "DotDigital", monospace;
+      font-size: 0.74rem;
+      line-height: 1;
+      cursor: url("/static/ui/cursor-hover-64.png") 16 16, pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .ad-close-btn:hover {
+      border-color: rgba(255, 79, 216, 0.82);
+      color: #ffd6f0;
+      box-shadow: 0 0 8px rgba(255, 79, 216, 0.38);
+    }
+
+    .ad-slot.ad-settled .ad-close-btn {
+      border-color: rgba(255, 79, 216, 0.82);
+      box-shadow: 0 0 10px rgba(255, 79, 216, 0.42);
+    }
+
+    .dvd-overlay-banner {
+      position: fixed;
+      left: 16px;
+      top: 96px;
+      z-index: 16;
+      --dvd-overlay-hue: 188;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      will-change: left, top, transform, filter;
+      isolation: isolate;
+    }
+
+    .dvd-overlay-banner.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .dvd-overlay-media {
+      position: relative;
+      width: clamp(220px, 20vw, 330px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: #0f0f0f;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(255, 79, 216, 0.22);
+    }
+
+    .dvd-overlay-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      mix-blend-mode: screen;
+      opacity: 0.3;
+      z-index: 2;
+    }
+
+    .dvd-overlay-media::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 8px,
+        rgba(0, 0, 0, 0.52) 8px,
+        rgba(0, 0, 0, 0.52) 11px
+      );
+      mix-blend-mode: multiply;
+    }
+
+    .dvd-overlay-sprite {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      filter: contrast(1.26) saturate(1.08);
+    }
+
+    .dvd-overlay-slogan {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 7px;
+      z-index: 3;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid hsl(var(--dvd-overlay-hue) 100% 72% / 0.42);
+      background:
+        linear-gradient(
+          180deg,
+          hsl(var(--dvd-overlay-hue) 100% 58% / 0.24) 0%,
+          rgba(0, 0, 0, 0.76) 100%
+        );
+      box-shadow:
+        0 0 10px hsl(var(--dvd-overlay-hue) 100% 70% / 0.22),
+        inset 0 0 6px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: clamp(0.56rem, 0.78vw, 0.72rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .dvd-overlay-counter-value {
+      color: #7bf5ff;
+      text-shadow:
+        0 0 8px rgba(123, 245, 255, 0.72),
+        0 0 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .dvd-overlay-counter-tail {
+      color: #ffffff;
+      opacity: 0.95;
+    }
+
+    .dvd-overlay-close-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 4;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      background: rgba(0, 0, 0, 0.72);
+      color: #f5f5f5;
+      font-family: "DotDigital", monospace;
+      font-size: 0.74rem;
+      line-height: 1;
+      cursor: url("/static/ui/cursor-hover-64.png") 16 16, pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .dvd-overlay-close-btn:hover {
+      border-color: rgba(255, 79, 216, 0.82);
+      color: #ffd6f0;
+      box-shadow: 0 0 8px rgba(255, 79, 216, 0.38);
+    }
+
+    @keyframes dvdOverlayCounterPop {
+      0% { transform: scale(1) skewX(0deg); filter: brightness(1); }
+      25% { transform: scale(1.2) skewX(-6deg); filter: brightness(1.32); }
+      55% { transform: scale(0.93) skewX(4deg); filter: brightness(1.16); }
+      100% { transform: scale(1) skewX(0deg); filter: brightness(1); }
+    }
+
+    .dvd-overlay-counter-value.bump {
+      display: inline-block;
+      animation: dvdOverlayCounterPop 0.42s cubic-bezier(0.24, 1.2, 0.36, 1);
+    }
+
+    @keyframes dvdOverlayGlitch {
+      0% { transform: translate(0, 0) skewX(0deg); filter: contrast(1) brightness(1); }
+      25% { transform: translate(-3px, 2px) skewX(4deg); filter: contrast(1.24) brightness(1.08); }
+      50% { transform: translate(3px, -2px) skewX(-3deg); filter: contrast(1.36) brightness(1.14); }
+      75% { transform: translate(-2px, -3px) skewX(2deg); filter: contrast(1.18) brightness(1.05); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: contrast(1) brightness(1); }
+    }
+
+    .dvd-overlay-banner:hover,
+    .dvd-overlay-banner.glitch {
+      animation: dvdOverlayGlitch 0.22s steps(2, end) 1;
+    }
+
+    @keyframes dvdOverlayShredBody {
+      0% {
+        transform: translateY(0) scaleY(1);
+        opacity: 1;
+        filter: blur(0) contrast(1);
+      }
+      55% {
+        transform: translateY(24px) scaleY(0.84);
+        opacity: 0.95;
+        filter: blur(0.6px) contrast(1.12);
+      }
+      100% {
+        transform: translateY(140px) scaleY(0.2);
+        opacity: 0;
+        filter: blur(2px) contrast(1.38);
+      }
+    }
+
+    @keyframes dvdOverlayShredBars {
+      0% {
+        opacity: 0;
+        transform: translateY(0);
+      }
+      12% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(96px);
+      }
+    }
+
+    .dvd-overlay-banner.shredding {
+      pointer-events: none !important;
+    }
+
+    .dvd-overlay-banner.shredding .dvd-overlay-media {
+      transform-origin: 50% 0;
+      -webkit-mask-image: repeating-linear-gradient(
+        90deg,
+        #000 0px,
+        #000 8px,
+        transparent 8px,
+        transparent 11px
+      );
+      mask-image: repeating-linear-gradient(
+        90deg,
+        #000 0px,
+        #000 8px,
+        transparent 8px,
+        transparent 11px
+      );
+      animation: dvdOverlayShredBody 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    .dvd-overlay-banner.shredding .dvd-overlay-media::before {
+      animation: dvdOverlayShredBars 0.52s linear forwards;
+    }
+
+    .bait-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .bait-modal.hidden {
+      display: none;
+    }
+
+    .bait-modal-card {
+      width: min(92vw, 420px);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(155deg, #120e14 0%, #0a0a0a 80%);
+      box-shadow: 0 0 18px rgba(255, 79, 216, 0.24);
+      padding: 14px;
+      color: #efefef;
+      font-family: "DotDigital", monospace;
+    }
+
+    .bait-modal-eyebrow {
+      font-size: 0.64rem;
+      color: #ff9ade;
+      letter-spacing: 0.08em;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+    }
+
+    .bait-modal-title {
+      font-size: 0.96rem;
+      letter-spacing: 0.06em;
+      margin: 0 0 8px 0;
+      color: #ffe8f8;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .bait-modal-sub {
+      margin: 0 0 12px 0;
+      font-size: 0.66rem;
+      color: #d8d8d8;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+    }
+
+    .bait-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .bait-modal-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      background: rgba(14, 14, 14, 0.9);
+      color: #f6f6f6;
+      padding: 7px 12px;
+      font-family: "DotDigital", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: url("/static/ui/cursor-hover-64.png") 16 16, pointer;
+    }
+
+    .bait-modal-btn.primary {
+      background: rgba(255, 79, 216, 0.18);
+      border-color: rgba(255, 79, 216, 0.6);
+      color: #ffe5f8;
+    }
+
+    @keyframes adWobble {
+      0% {
+        transform: translate3d(0, -3px, 0) scale(0.992);
+        filter: brightness(0.96);
+      }
+      50% {
+        transform: translate3d(0, 4px, 0) scale(1.01);
+        filter: brightness(1.06);
+      }
+      100% {
+        transform: translate3d(0, -3px, 0) scale(0.992);
+        filter: brightness(0.96);
+      }
+    }
+
+    .tour-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    .tour-spotlight {
+      position: fixed;
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+    }
+
+    .tour-ring {
+      position: fixed;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 79, 216, 0.85);
+      pointer-events: none;
+      animation: tourPulse 1.2s ease-out infinite;
+      transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+    }
+
+    @keyframes tourPulse {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.08); }
+    }
+
+    .tour-tooltip {
+      position: fixed;
+      width: min(350px, 88vw);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(8, 8, 8, 0.93);
+      color: #ececec;
+      padding: 12px 12px 10px;
+      box-shadow: 0 0 18px rgba(255, 79, 216, 0.35);
+      pointer-events: auto;
+      font-family: "DotDigital", monospace;
+      transition: top 0.22s ease, left 0.22s ease;
+    }
+
+    .tour-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .tour-title {
+      font-family: "VCR", "DotDigital", monospace;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: #ff5cc6;
+      text-transform: uppercase;
+    }
+
+    .tour-close {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(20, 20, 20, 0.9);
+      color: #ddd;
+      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      line-height: 1;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tour-text {
+      font-size: 0.74rem;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      color: #d7d7d7;
+    }
+
+    .tour-key {
+      color: var(--pink-1);
+      text-shadow: 0 0 8px rgba(255, 67, 190, 0.45);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .tour-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .tour-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(16, 16, 16, 0.88);
+      color: #f2f2f2;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-family: "DotDigital", monospace;
+      cursor: pointer;
+    }
+
+    .tour-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tour-blocker {
+      position: fixed;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 640px) {
+      .bait-side-row {
+        justify-content: center;
+        gap: 8px;
+        padding: 0;
+        margin-top: 50px;
+      }
+
+      .ad-slot.ad-side-rect {
+        width: min(46vw, 220px);
+        aspect-ratio: 1.85 / 1;
+      }
+
+      .onboarding-modal {
+        width: min(94vw, 560px);
+        aspect-ratio: 560 / 400;
+      }
+
+      .onboarding-content {
+        width: min(84%, 420px);
+        max-height: min(70vh, 310px);
+      }
+
+      .onboarding-actions {
+        flex-direction: column;
+      }
+
+      .onboarding-btn {
+        width: 100%;
+      }
+
+      #first-use-modal .onboarding-actions {
+        position: static;
+        padding: 0;
+      }
+
+      #first-use-modal .onboarding-content {
+        padding-bottom: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage"></div>
+  <div class="bait-layout" aria-hidden="false">
+    <div class="bait-side-row">
+      <button id="ad-left-slot" class="ad-slot ad-side-rect" type="button" aria-label="Left banner ad"></button>
+      <button id="ad-right-slot" class="ad-slot ad-side-rect" type="button" aria-label="Right banner ad"></button>
+    </div>
+  </div>
+  <div
+    id="dvd-overlay-banner"
+    class="dvd-overlay-banner banner clickbait"
+    data-clickbait="1"
+    aria-hidden="true"
+  >
+    <div class="dvd-overlay-media">
+      <img
+        id="dvd-overlay-sprite"
+        class="dvd-overlay-sprite"
+        src="/static/ads/dvd-bounce.gif"
+        alt="DVD bounce banner"
+      >
+      <button
+        id="dvd-overlay-close-btn"
+        class="dvd-overlay-close-btn"
+        type="button"
+        aria-label="Close DVD banner"
+      >x</button>
+      <div id="dvd-overlay-slogan" class="dvd-overlay-slogan">System start</div>
+    </div>
+  </div>
+  <div id="bait-modal" class="bait-modal hidden" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="bait-modal-card">
+      <p class="bait-modal-eyebrow">System Prompt</p>
+      <h3 id="bait-modal-title" class="bait-modal-title">ALLOW CAMERA TO CONTINUE</h3>
+      <p id="bait-modal-sub" class="bait-modal-sub">One more step before your random match starts.</p>
+      <div class="bait-modal-actions">
+        <button id="bait-modal-close" class="bait-modal-btn" type="button">Close</button>
+        <button id="bait-modal-cta" class="bait-modal-btn primary" type="button">Start Match</button>
+      </div>
+    </div>
+  </div>
+  <div id="lobby-preview" class="lobby-preview hidden" aria-hidden="true">
+    <iframe
+      id="lobby-frame"
+      class="lobby-frame"
+      src="/app?skip_onboarding=1"
+      title="Lobby Live Preview"
+      allow="camera; microphone; autoplay"
+      loading="eager"
+    ></iframe>
+  </div>
+  <div class="onboarding-overlay">
+    <div id="identity-modal" class="onboarding-modal">
+      <div class="onboarding-content">
+        <h2 class="onboarding-title">Name Your Session</h2>
+        <div class="identity-field">
+          <label class="identity-label" for="player-name-input">Your Name</label>
+          <input
+            id="player-name-input"
+            class="identity-input"
+            type="text"
+            maxlength="16"
+            autocomplete="nickname"
+            placeholder="my honey💗"
+          >
+          <p id="identity-note" class="identity-note"></p>
+        </div>
+        <div class="onboarding-actions">
+          <button id="identity-bind-google" class="onboarding-btn identity-bind-btn" type="button">Bind Google (Recommended)</button>
+          <button id="identity-continue" class="onboarding-btn" type="button">Continue as Guest</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="first-use-modal" class="onboarding-modal hidden">
+      <div class="onboarding-content">
+        <h2 class="onboarding-title">First time here?</h2>
+        <p class="onboarding-desc">Are you using this site for the first time?</p>
+        <div class="onboarding-actions">
+          <button id="first-use-yes" class="onboarding-btn" type="button">Yes - Tutorial</button>
+          <button id="first-use-no" class="onboarding-btn" type="button">No - Skip</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tutorial-modal" class="onboarding-modal hidden">
+      <div class="onboarding-content">
+        <h2 class="onboarding-title">Quick Tutorial</h2>
+        <ul class="onboarding-guide">
+          <li>Press <span class="tour-key">SPACE</span> to scan and match.</li>
+          <li>Use <span class="tour-key">↑</span> to stay and <span class="tour-key">↓</span> to pull away.</li>
+          <li>Press <span class="tour-key">ESC</span> to end call or close ritual.</li>
+        </ul>
+        <div class="onboarding-actions">
+          <button id="tutorial-start" class="onboarding-btn" type="button">Start</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tutorial-pet" class="tutorial-pet hidden" aria-hidden="true">
+    <img
+      class="pet-idle"
+      src="/static/ui/pet-idle.png"
+      alt="tutorial pet idle"
+    />
+    <div class="pet-full-wrap">
+      <div id="pet-bubble" class="pet-bubble">Hover to expand. I can guide you through the tutorial.</div>
+      <img
+        class="pet-full"
+        src="/static/ui/pet-full.png"
+        alt="tutorial pet full"
+      />
+    </div>
+  </div>
+
+  <div id="tour-layer" class="tour-layer hidden" aria-hidden="true">
+    <div id="tour-spotlight" class="tour-spotlight"></div>
+    <div id="tour-ring" class="tour-ring"></div>
+    <div id="tour-top" class="tour-blocker"></div>
+    <div id="tour-left" class="tour-blocker"></div>
+    <div id="tour-right" class="tour-blocker"></div>
+    <div id="tour-bottom" class="tour-blocker"></div>
+    <div id="tour-tooltip" class="tour-tooltip" role="dialog" aria-modal="true" aria-live="polite">
+      <div class="tour-head">
+        <div id="tour-title" class="tour-title">Step</div>
+        <button id="tour-close" class="tour-close" type="button" aria-label="Close tutorial">x</button>
+      </div>
+      <div id="tour-text" class="tour-text"></div>
+      <div class="tour-controls">
+        <button id="tour-back" class="tour-btn" type="button">Back</button>
+        <button id="tour-next" class="tour-btn" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="tutorial-bgm" src="/static/sound/%E8%A7%82%E7%9C%8B%E8%A1%A8%E6%BC%94.mp3" preload="auto" loop></audio>
+  <audio id="dvd-overlay-vanish-sound" src="/static/sound/vanish.mp3" preload="auto"></audio>
+
+  <script>
+    const PLAYER_NAME_STORAGE_KEY = "omitv_player_name";
+    const GOOGLE_NAME_STORAGE_KEY = "omitv_google_name";
+    const PLAYER_NAME_MAX_LEN = 16;
+    const firstModal = document.getElementById("first-use-modal");
+    const identityModal = document.getElementById("identity-modal");
+    const tutorialModal = document.getElementById("tutorial-modal");
+    const playerNameInput = document.getElementById("player-name-input");
+    const identityNote = document.getElementById("identity-note");
+    const identityContinueBtn = document.getElementById("identity-continue");
+    const identityBindGoogleBtn = document.getElementById("identity-bind-google");
+    const showFirstBtn = document.getElementById("show-first");
+    const showGuideBtn = document.getElementById("show-guide");
+    const showMiraBtn = document.getElementById("show-mira");
+    const firstUseYesBtn = document.getElementById("first-use-yes");
+    const firstUseNoBtn = document.getElementById("first-use-no");
+    const tutorialStartBtn = document.getElementById("tutorial-start");
+    const tutorialPet = document.getElementById("tutorial-pet");
+    const petBubble = document.getElementById("pet-bubble");
+    const tutorialBgm = document.getElementById("tutorial-bgm");
+    const dvdOverlayVanishSound = document.getElementById("dvd-overlay-vanish-sound");
+    const lobbyPreview = document.getElementById("lobby-preview");
+    const lobbyFrame = document.getElementById("lobby-frame");
+    const tourLayer = document.getElementById("tour-layer");
+    const tourSpotlight = document.getElementById("tour-spotlight");
+    const tourRing = document.getElementById("tour-ring");
+    const tourTooltip = document.getElementById("tour-tooltip");
+    const tourTitle = document.getElementById("tour-title");
+    const tourText = document.getElementById("tour-text");
+    const tourBackBtn = document.getElementById("tour-back");
+    const tourNextBtn = document.getElementById("tour-next");
+    const tourCloseBtn = document.getElementById("tour-close");
+    const blockerTop = document.getElementById("tour-top");
+    const blockerLeft = document.getElementById("tour-left");
+    const blockerRight = document.getElementById("tour-right");
+    const blockerBottom = document.getElementById("tour-bottom");
+    const baitLayout = document.querySelector(".bait-layout");
+    const adLeftSlot = document.getElementById("ad-left-slot");
+    const adRightSlot = document.getElementById("ad-right-slot");
+    const dvdOverlayBanner = document.getElementById("dvd-overlay-banner");
+    const dvdOverlaySprite = document.getElementById("dvd-overlay-sprite");
+    const dvdOverlaySlogan = document.getElementById("dvd-overlay-slogan");
+    const dvdOverlayCloseBtn = document.getElementById("dvd-overlay-close-btn");
+    const baitModal = document.getElementById("bait-modal");
+    const baitModalTitle = document.getElementById("bait-modal-title");
+    const baitModalSub = document.getElementById("bait-modal-sub");
+    const baitModalClose = document.getElementById("bait-modal-close");
+    const baitModalCta = document.getElementById("bait-modal-cta");
+    const NICE_TRY_LAUGH_POOL = [
+      "/static/sound/laugh/laugh_01.mp3",
+      "/static/sound/laugh/laugh_02.mp3",
+      "/static/sound/laugh/laugh_03.mp3",
+      "/static/sound/laugh/laugh_04.mp3",
+      "/static/sound/laugh/laugh_05.mp3"
+    ];
+    const HOVER_TAUNT_POOL = [
+      "/static/sound/taunt_random/taunt_01.mp3",
+      "/static/sound/taunt_random/taunt_02.mp3",
+      "/static/sound/taunt_random/taunt_03.mp3",
+      "/static/sound/taunt_random/taunt_04.mp3",
+      "/static/sound/taunt_random/taunt_05.mp3"
+    ];
+    const CLOSE_HOVER_LAUGH_COOLDOWN_MS = 700;
+    let lastNiceTryLaughIndex = -1;
+    let lastHoverTauntIndex = -1;
+    let closeHoverLaughCooldownUntil = 0;
+    const tauntLaughPlayer = new Audio();
+    tauntLaughPlayer.preload = "auto";
+    let currentPlayerName = "";
+
+    function pickRandomFromPool(pool, lastIndex) {
+      if (!pool.length) return { src: "", index: -1 };
+      if (pool.length === 1) return { src: pool[0], index: 0 };
+      let idx = Math.floor(Math.random() * pool.length);
+      if (idx === lastIndex) {
+        idx = (idx + 1) % pool.length;
+      }
+      return { src: pool[idx], index: idx };
+    }
+
+    function playTauntSound(src) {
+      if (!src) return;
+      tauntLaughPlayer.pause();
+      tauntLaughPlayer.src = src;
+      tauntLaughPlayer.currentTime = 0;
+      tauntLaughPlayer.volume = 0.72;
+      tauntLaughPlayer.play().catch(() => {});
+    }
+
+    function playRandomNiceTryLaugh() {
+      const picked = pickRandomFromPool(NICE_TRY_LAUGH_POOL, lastNiceTryLaughIndex);
+      lastNiceTryLaughIndex = picked.index;
+      playTauntSound(picked.src);
+    }
+
+    function playRandomHoverTaunt() {
+      const picked = pickRandomFromPool(HOVER_TAUNT_POOL, lastHoverTauntIndex);
+      lastHoverTauntIndex = picked.index;
+      playTauntSound(picked.src);
+    }
+
+    function maybePlayCloseHoverTaunt(closeBtn, event) {
+      if (!closeBtn) return;
+      if (event?.relatedTarget instanceof Element && closeBtn.contains(event.relatedTarget)) return;
+      const now = Date.now();
+      if (now < closeHoverLaughCooldownUntil) return;
+      closeHoverLaughCooldownUntil = now + CLOSE_HOVER_LAUGH_COOLDOWN_MS;
+      playRandomHoverTaunt();
+    }
+
+    const TOUR_STEPS = [
+      {
+        id: "welcome",
+        targetSelector: "#app",
+        title: "Welcome to OmiTV",
+        text: "I am Mira. I will guide your first session. Follow each step and we will keep this stable.",
+        requiredAction: { type: "info_next" }
+      },
+      {
+        id: "remote_idle_state",
+        targetSelector: "#ghost-status",
+        title: "Remote Status",
+        text: "This remote frame is idle or offline now. No match has been established yet.",
+        requiredAction: { type: "info_next" }
+      },
+      {
+        id: "match_click",
+        targetSelector: "#callToggleBtn",
+        title: "Start Matching",
+        text: "Press this button to <span class=\"tour-key\">MATCH</span> and start scanning. Shortcut: press <span class=\"tour-key\">SPACE</span> to match.",
+        requiredAction: { type: "click", selector: "#callToggleBtn", expectTextIncludes: "MATCH", autoAdvance: true }
+      },
+      {
+        id: "matching_wait",
+        targetSelector: "#match-scan-overlay .match-scan-text",
+        title: "Matching in Progress",
+        text: "The system is scanning now. Wait until the call state is connected.",
+        requiredAction: {
+          type: "state_wait",
+          waitFor: [
+            { selector: "#callToggleBtn", textIncludes: "HANG UP" },
+            { selector: "#ghost-status", textIncludesAny: ["Matched", "matched"] },
+            { selector: "#match-scan-overlay", classNotIncludes: "show" }
+          ],
+          timeoutMs: 12000,
+          autoAdvance: true
+        }
+      },
+      {
+        id: "location_meter",
+        targetSelector: "#ghost-distance",
+        title: "Location Meter",
+        text: "This panel shows her live location, distance from you, and current street block.",
+        requiredAction: {
+          type: "state_wait",
+          waitFor: [
+            { selector: "#ghost-distance-meta", classNotIncludes: "hidden" },
+            { selector: "#ghost-distance-line", textIncludes: "away" },
+            { selector: "#ghost-distance-area", textNotEmpty: true }
+          ],
+          minWaitMs: 3000,
+          timeoutMs: 12000,
+          autoAdvance: true
+        }
+      },
+      {
+        id: "gesture_toggle_meaning",
+        targetSelector: "#gestureToggle",
+        title: "Gaze Control",
+        text: "This is the <span class=\"tour-key\">GAZE</span> switch. <span class=\"tour-key\">ON</span> reads your gestures. <span class=\"tour-key\">OFF</span> pauses reading only. The call still stays active.",
+        requiredAction: {
+          type: "click",
+          selector: "#gestureToggle",
+          resetToAriaPressed: "false",
+          expectAriaPressed: "true"
+        }
+      },
+      {
+        id: "session_log",
+        targetSelector: "#chat-history",
+        title: "Session Log",
+        text: "Responses appear here. This is your live feedback channel during the call.",
+        requiredAction: { type: "info_next" }
+      },
+      {
+        id: "affection_meter",
+        targetSelector: "#affection-ui",
+        title: "Affection Meter",
+        text: "Watch this meter. Your interaction pattern shifts her response profile over time.",
+        requiredAction: { type: "info_next" }
+      },
+      {
+        id: "camera_permission_recovery",
+        targetSelector: "#status",
+        title: "If Camera Access Fails",
+        text: "Open the browser camera permission icon near the address bar, set this site to <span class=\"tour-key\">ALLOW</span>, then refresh and retry <span class=\"tour-key\">MATCH</span>.",
+        tooltipPlacement: "viewport_top_left",
+        disableSpotlight: true,
+        requiredAction: { type: "info_next" }
+      },
+      {
+        id: "hangup_click",
+        targetSelector: "#callToggleBtn",
+        title: "End the Call",
+        text: "Press this button to <span class=\"tour-key\">HANG UP</span> and end the session. Shortcut: press <span class=\"tour-key\">ESC</span> to end the call.",
+        requiredAction: { type: "click", selector: "#callToggleBtn", expectTextIncludes: "HANG UP", autoAdvance: true }
+      },
+      {
+        id: "finish",
+        targetSelector: "#app",
+        title: "Tour Complete",
+        text: "You are ready. Run <span class=\"tour-key\">MATCH</span> again whenever you want to start a new session.",
+        requiredAction: { type: "info_next" }
+      }
+    ];
+
+    let tourStepIndex = -1;
+    let tourActive = false;
+    let cleanupCurrentStep = null;
+    let lastTargetRect = null;
+    let tourBoundHandlers = false;
+    let tutorialBgmFadeTimer = null;
+    let skippedHelpMode = false;
+    let helpPreviewMode = false;
+    let helpPreviewContentOverride = null;
+    let hideMiraDesktop = false;
+    let baitClicks = Number(window.localStorage.getItem("baitClicks") || "0");
+    if (!Number.isFinite(baitClicks) || baitClicks < 0) {
+      baitClicks = 0;
+    }
+    let baitAutoRouteTimer = null;
+    let baitModalMode = "default";
+    const baitRouteThreshold = 1 + Math.floor(Math.random() * 2);
+    const DVD_OVERLAY_SUBTITLE_OPTIONS = [
+      { base: 204887, suffix: "real encounters made" },
+      { base: 81004, suffix: "girls online right now" },
+      { base: 482119, suffix: "late-night encounters so far" }
+    ];
+    const DVD_OVERLAY_SPEED = 1.25;
+    const DVD_OVERLAY_SHRED_MS = 520;
+    const BANNER_EVADE_LIMIT = 3;
+    const BANNER_EDGE_PADDING = 10;
+    const BANNER_EVADE_COPY = [
+      { headline: "NICE TRY, CLOSER", cta: "you missed it again" },
+      { headline: "NOT SO FAST", cta: "pointer detected" },
+      { headline: "CLOSE BUTTON MOVED", cta: "recalculate route" },
+      { headline: "ONE MORE HOVER", cta: "still not skippable" },
+      { headline: "CATCH ME IF YOU CAN", cta: "almost there" },
+      { headline: "ADAPTIVE POPUP ENABLED", cta: "tracking cursor path" }
+    ];
+    const bannerEvadeState = new WeakMap();
+    let dvdOverlayX = 16;
+    let dvdOverlayY = 96;
+    let dvdOverlayVx = DVD_OVERLAY_SPEED;
+    let dvdOverlayVy = DVD_OVERLAY_SPEED;
+    let dvdOverlayPaused = false;
+    let dvdOverlayActive = false;
+    let dvdOverlayDismissed = false;
+    let dvdOverlayInitialized = false;
+    let dvdOverlayCounterValue = 0;
+    let dvdOverlayCounterSuffix = "";
+    let dvdOverlayCounterHue = 188;
+    let dvdOverlayCounterTimer = null;
+    let dvdOverlayGlitchTimer = null;
+    let dvdOverlayShredding = false;
+    let dvdOverlayVanishTimer = null;
+    const BANNER_POOL = [
+      { id: "left-1", type: "side", src: "/static/ads/left_01.gif", alt: "Left ad 1", headline: "your ghost date is online", cta: "start random call", tropeTag: "ghost-date" },
+      { id: "left-2", type: "side", src: "/static/ads/left_02.gif", alt: "Left ad 2", headline: "LIVE GIRL PICKED FOR YOU", cta: "join in 1 click", tropeTag: "one-click-join" },
+      { id: "right-1", type: "side", src: "/static/ads/right_01.gif", alt: "Right ad 1", headline: "18+ MATCH ACCESS", cta: "verify and continue", tropeTag: "verify-gate" },
+      { id: "right-2", type: "side", src: "/static/ads/right_02.gif", alt: "Right ad 2", headline: "YOU HAVE 1 NEW MATCH", cta: "open live room", tropeTag: "new-match" },
+      { id: "side-3", type: "side", src: "/static/ads/side_03.gif", alt: "Side ad 3", headline: "camera check required", cta: "continue to call", tropeTag: "camera-check" },
+      { id: "side-4", type: "side", src: "/static/ads/side_04.gif", alt: "Side ad 4", headline: "start match instantly", cta: "tap to proceed", tropeTag: "instant-route" }
+    ];
+    const BAIT_MODAL_LINES = [
+      "ALLOW CAMERA TO CONTINUE",
+      "VERIFY AGE TO UNLOCK MATCH",
+      "START MATCH TO PROCEED"
+    ];
+    const SKIPPED_HELP_ITEMS = [
+      {
+        key: "call_controls",
+        label: "How to match / end call?",
+        stepId: "match_click",
+        previewTitle: "Match / End Call",
+        previewText: "Press this button to <span class=\"tour-key\">MATCH</span> or <span class=\"tour-key\">HANG UP</span> depending on call state. Shortcuts: <span class=\"tour-key\">SPACE</span> to match, <span class=\"tour-key\">ESC</span> to end."
+      },
+      { key: "gaze", label: "How does GAZE toggle work?", stepId: "gesture_toggle_meaning" },
+      { key: "location_meter", label: "Where can I see her location?", stepId: "location_meter" },
+      { key: "affection", label: "What is Affection Meter?", stepId: "affection_meter" },
+      { key: "camera", label: "Camera access fails, what to do?", stepId: "camera_permission_recovery" },
+      { key: "hide_mira", label: "Hide Mira icon (desktop)", action: "hide_mira_desktop" }
+    ];
+
+    function clearTutorialBgmFade() {
+      if (tutorialBgmFadeTimer) {
+        clearInterval(tutorialBgmFadeTimer);
+        tutorialBgmFadeTimer = null;
+      }
+    }
+
+    function sanitizePlayerName(rawName) {
+      const normalized = (rawName || "").replace(/\s+/g, " ").trim();
+      if (!normalized) return "";
+      return normalized.slice(0, PLAYER_NAME_MAX_LEN);
+    }
+
+    function getPreferredPlayerName() {
+      const googleName = sanitizePlayerName(window.localStorage.getItem(GOOGLE_NAME_STORAGE_KEY) || "");
+      const localName = sanitizePlayerName(window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY) || "");
+      return googleName || localName || "You";
+    }
+
+    let activeLobbyTutorialMode = false;
+
+    function buildMatchUrl(options = {}) {
+      const base = new URL("/app", window.location.origin);
+      base.searchParams.set("skip_onboarding", "1");
+      if (options.tutorialMode) {
+        base.searchParams.set("tutorial_mode", "1");
+      }
+      if (currentPlayerName) {
+        base.searchParams.set("player_name", currentPlayerName);
+      }
+      return `${base.pathname}${base.search}`;
+    }
+
+    function routeToMatchFlow() {
+      if (baitAutoRouteTimer) {
+        clearTimeout(baitAutoRouteTimer);
+        baitAutoRouteTimer = null;
+      }
+      window.location.href = buildMatchUrl();
+    }
+
+    function setIdentityNote(message, type) {
+      if (!identityNote) return;
+      identityNote.textContent = message || "";
+      identityNote.classList.remove("error", "success");
+      if (type) {
+        identityNote.classList.add(type);
+      }
+    }
+
+    function savePlayerName(name) {
+      currentPlayerName = name;
+      window.localStorage.setItem(PLAYER_NAME_STORAGE_KEY, name);
+      const nextSrc = buildMatchUrl({ tutorialMode: activeLobbyTutorialMode });
+      if (lobbyFrame && lobbyFrame.src !== nextSrc) {
+        lobbyFrame.src = nextSrc;
+      }
+    }
+
+    function openFirstUseModal() {
+      if (identityModal) {
+        identityModal.classList.add("hidden");
+      }
+      if (firstModal) {
+        firstModal.classList.remove("hidden");
+      }
+      if (tutorialModal) {
+        tutorialModal.classList.add("hidden");
+      }
+    }
+
+    function submitIdentity() {
+      const typedName = sanitizePlayerName(playerNameInput?.value || "");
+      const finalName = typedName || "Guest";
+      if (playerNameInput && !typedName) {
+        playerNameInput.value = finalName;
+      }
+      savePlayerName(finalName);
+      setIdentityNote(`Saved as ${finalName}.`, "success");
+      openFirstUseModal();
+    }
+
+    function showBaitModal(titleText, clickCount, threshold) {
+      if (!baitModal || !baitModalTitle || !baitModalSub) return;
+      baitModalMode = "default";
+      baitModalTitle.textContent = titleText;
+      baitModalSub.textContent = `Clicks: ${clickCount}. Threshold: ${threshold}. This is a parody dark-pattern prompt.`;
+      baitModal.classList.remove("hidden");
+    }
+
+    function showTauntModal(text) {
+      if (!baitModal || !baitModalTitle || !baitModalSub) return;
+      baitModalMode = "taunt";
+      baitModalTitle.textContent = "NICE TRY.";
+      baitModalSub.textContent = text || "You chased the close button three times. Now you may close this one.";
+      if (baitModalClose) baitModalClose.textContent = "Close";
+      if (baitModalCta) baitModalCta.textContent = "Whatever";
+      baitModal.classList.remove("hidden");
+      playRandomNiceTryLaugh();
+    }
+
+    function hideBaitModal() {
+      if (!baitModal) return;
+      baitModal.classList.add("hidden");
+      baitModalMode = "default";
+      if (baitModalClose) baitModalClose.textContent = "Close";
+      if (baitModalCta) baitModalCta.textContent = "Start Match";
+    }
+
+    function setBaitSuspended(suspended) {
+      if (!baitLayout) return;
+      baitLayout.classList.toggle("suspended", suspended);
+      baitLayout.setAttribute("aria-hidden", suspended ? "true" : "false");
+      if (suspended) {
+        hideBaitModal();
+      }
+      if (suspended) {
+        setDvdOverlayActive(false);
+      } else if (!activeLobbyTutorialMode) {
+        setDvdOverlayActive(true);
+      }
+    }
+
+    function setDvdOverlayPosition(nextX, nextY) {
+      if (!dvdOverlayBanner) return;
+      dvdOverlayX = nextX;
+      dvdOverlayY = nextY;
+      dvdOverlayBanner.style.left = `${Math.round(nextX)}px`;
+      dvdOverlayBanner.style.top = `${Math.round(nextY)}px`;
+    }
+
+    function clampDvdOverlayIntoViewport() {
+      if (!dvdOverlayBanner) return;
+      const rect = dvdOverlayBanner.getBoundingClientRect();
+      const width = Math.max(1, rect.width || dvdOverlayBanner.offsetWidth || 260);
+      const height = Math.max(1, rect.height || dvdOverlayBanner.offsetHeight || 155);
+      const maxX = Math.max(0, window.innerWidth - width);
+      const maxY = Math.max(0, window.innerHeight - height);
+      dvdOverlayX = Math.min(maxX, Math.max(0, dvdOverlayX));
+      dvdOverlayY = Math.min(maxY, Math.max(0, dvdOverlayY));
+      setDvdOverlayPosition(dvdOverlayX, dvdOverlayY);
+    }
+
+    function formatDvdOverlayNumber(value) {
+      return Number(value || 0).toLocaleString("en-US");
+    }
+
+    function renderDvdOverlaySubtitle(withAnimation = false) {
+      if (!dvdOverlaySlogan) return;
+      const numberText = formatDvdOverlayNumber(dvdOverlayCounterValue);
+      dvdOverlaySlogan.innerHTML =
+        `<span class="dvd-overlay-counter-value">${numberText}</span> ` +
+        `<span class="dvd-overlay-counter-tail">${dvdOverlayCounterSuffix}</span>`;
+      const valueEl = dvdOverlaySlogan.querySelector(".dvd-overlay-counter-value");
+      if (valueEl) {
+        valueEl.style.color = `hsl(${Math.round(dvdOverlayCounterHue)} 100% 72%)`;
+        valueEl.style.textShadow =
+          `0 0 8px hsl(${Math.round(dvdOverlayCounterHue)} 100% 72% / 0.72), ` +
+          "0 0 2px rgba(255, 255, 255, 0.45)";
+      }
+      if (!withAnimation || !valueEl) return;
+      valueEl.classList.remove("bump");
+      void valueEl.offsetWidth;
+      valueEl.classList.add("bump");
+    }
+
+    function initDvdOverlaySubtitleForSession() {
+      if (dvdOverlayCounterSuffix) return;
+      const picked = DVD_OVERLAY_SUBTITLE_OPTIONS[Math.floor(Math.random() * DVD_OVERLAY_SUBTITLE_OPTIONS.length)];
+      dvdOverlayCounterValue = picked.base;
+      dvdOverlayCounterSuffix = picked.suffix;
+      renderDvdOverlaySubtitle(false);
+    }
+
+    function startDvdOverlayCounter() {
+      initDvdOverlaySubtitleForSession();
+      if (dvdOverlayCounterTimer) return;
+      dvdOverlayCounterTimer = window.setInterval(() => {
+        if (!dvdOverlayActive) return;
+        const delta = 3 + Math.floor(Math.random() * 8); // 3~10
+        dvdOverlayCounterValue += delta;
+        renderDvdOverlaySubtitle(true);
+      }, 2000);
+    }
+
+    function triggerDvdOverlayCollisionEffect() {
+      const nextHue = Math.random() * 360;
+      dvdOverlayCounterHue = nextHue;
+      if (dvdOverlayBanner) {
+        dvdOverlayBanner.style.setProperty("--dvd-overlay-hue", String(Math.round(nextHue)));
+      }
+      if (dvdOverlaySprite) {
+        dvdOverlaySprite.style.filter = `hue-rotate(${nextHue}deg) contrast(1.26) saturate(1.08)`;
+      }
+      renderDvdOverlaySubtitle(false);
+    }
+
+    function scheduleDvdOverlayGlitch() {
+      if (dvdOverlayGlitchTimer) {
+        clearTimeout(dvdOverlayGlitchTimer);
+        dvdOverlayGlitchTimer = null;
+      }
+      const delayMs = 2200 + Math.random() * 4200;
+      dvdOverlayGlitchTimer = window.setTimeout(() => {
+        if (dvdOverlayBanner && dvdOverlayActive && !dvdOverlayPaused) {
+          dvdOverlayBanner.classList.add("glitch");
+          window.setTimeout(() => {
+            if (dvdOverlayBanner) {
+              dvdOverlayBanner.classList.remove("glitch");
+            }
+          }, 240);
+        }
+        scheduleDvdOverlayGlitch();
+      }, delayMs);
+    }
+
+    function setDvdOverlayActive(active) {
+      if (!dvdOverlayBanner) return;
+      const shouldShow =
+        Boolean(active) &&
+        !dvdOverlayDismissed &&
+        !dvdOverlayShredding &&
+        !activeLobbyTutorialMode &&
+        !(baitLayout && baitLayout.classList.contains("suspended"));
+      dvdOverlayActive = shouldShow;
+      dvdOverlayBanner.classList.toggle("active", shouldShow);
+      dvdOverlayBanner.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+      if (!shouldShow) {
+        dvdOverlayBanner.classList.remove("glitch");
+        if (!dvdOverlayShredding) {
+          dvdOverlayBanner.classList.remove("shredding");
+        }
+      } else {
+        startDvdOverlayCounter();
+        clampDvdOverlayIntoViewport();
+      }
+    }
+
+    function playDvdOverlayShredAndDismiss() {
+      if (!dvdOverlayBanner) {
+        dvdOverlayDismissed = true;
+        setDvdOverlayActive(false);
+        return;
+      }
+      if (dvdOverlayShredding || dvdOverlayDismissed) return;
+      dvdOverlayShredding = true;
+      dvdOverlayPaused = true;
+      dvdOverlayBanner.classList.add("shredding");
+      window.setTimeout(() => {
+        dvdOverlayDismissed = true;
+        dvdOverlayShredding = false;
+        dvdOverlayPaused = false;
+        dvdOverlayBanner.classList.remove("shredding");
+        setDvdOverlayActive(false);
+      }, DVD_OVERLAY_SHRED_MS);
+    }
+
+    function playDvdOverlayVanishBurst() {
+      if (!dvdOverlayVanishSound) return;
+      if (dvdOverlayVanishTimer) {
+        clearTimeout(dvdOverlayVanishTimer);
+        dvdOverlayVanishTimer = null;
+      }
+      try {
+        dvdOverlayVanishSound.pause();
+        dvdOverlayVanishSound.currentTime = 0;
+        dvdOverlayVanishSound.volume = 1;
+        dvdOverlayVanishSound.play().catch(() => {});
+      } catch (err) {
+        console.warn("dvd overlay vanish sound failed:", err);
+      }
+      dvdOverlayVanishTimer = window.setTimeout(() => {
+        dvdOverlayVanishTimer = null;
+        if (!dvdOverlayVanishSound) return;
+        dvdOverlayVanishSound.pause();
+        dvdOverlayVanishSound.currentTime = 0;
+      }, 1500);
+    }
+
+    function tickDvdOverlay() {
+      if (dvdOverlayBanner && dvdOverlayActive && !dvdOverlayPaused) {
+        const rect = dvdOverlayBanner.getBoundingClientRect();
+        const width = Math.max(1, rect.width || dvdOverlayBanner.offsetWidth || 260);
+        const height = Math.max(1, rect.height || dvdOverlayBanner.offsetHeight || 155);
+        const maxX = Math.max(0, window.innerWidth - width);
+        const maxY = Math.max(0, window.innerHeight - height);
+        let nextX = dvdOverlayX + dvdOverlayVx;
+        let nextY = dvdOverlayY + dvdOverlayVy;
+        let collided = false;
+
+        if (nextX <= 0 || nextX >= maxX) {
+          dvdOverlayVx = -dvdOverlayVx;
+          nextX = Math.min(maxX, Math.max(0, nextX));
+          collided = true;
+        }
+        if (nextY <= 0 || nextY >= maxY) {
+          dvdOverlayVy = -dvdOverlayVy;
+          nextY = Math.min(maxY, Math.max(0, nextY));
+          collided = true;
+        }
+
+        setDvdOverlayPosition(nextX, nextY);
+        if (collided) {
+          triggerDvdOverlayCollisionEffect();
+        }
+      }
+      window.requestAnimationFrame(tickDvdOverlay);
+    }
+
+    function initDvdOverlayBanner() {
+      if (!dvdOverlayBanner || dvdOverlayInitialized) return;
+      dvdOverlayInitialized = true;
+      initDvdOverlaySubtitleForSession();
+      setDvdOverlayPosition(dvdOverlayX, dvdOverlayY);
+      clampDvdOverlayIntoViewport();
+      if (dvdOverlaySprite) {
+        dvdOverlaySprite.addEventListener("error", () => {
+          if (dvdOverlaySprite.getAttribute("src") !== "/static/ads/nurse.gif") {
+            dvdOverlaySprite.src = "/static/ads/nurse.gif";
+          }
+        });
+      }
+      dvdOverlayBanner.addEventListener("mouseenter", () => {
+        dvdOverlayPaused = true;
+      });
+      dvdOverlayBanner.addEventListener("mouseleave", () => {
+        dvdOverlayPaused = false;
+      });
+      if (dvdOverlayCloseBtn) {
+        dvdOverlayCloseBtn.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          playDvdOverlayVanishBurst();
+          playDvdOverlayShredAndDismiss();
+        });
+      }
+      scheduleDvdOverlayGlitch();
+      window.requestAnimationFrame(tickDvdOverlay);
+    }
+
+    function pickRandomBanner(type, usedIds) {
+      const pool = BANNER_POOL.filter((item) => item.type === type && !usedIds.has(item.id));
+      const source = pool.length > 0 ? pool : BANNER_POOL.filter((item) => item.type === type);
+      if (source.length === 0) return null;
+      return source[Math.floor(Math.random() * source.length)];
+    }
+
+    function renderBanner(slotEl, banner) {
+      if (!slotEl || !banner) return;
+      slotEl.dataset.tropeTag = banner.tropeTag;
+      slotEl.dataset.bannerId = banner.id;
+      slotEl.innerHTML = `
+        <button class="ad-close-btn" type="button" aria-label="Close ad">x</button>
+        <img class="ad-media" src="${banner.src}" alt="${banner.alt}">
+        <div class="ad-copy">
+          <span class="ad-headline">${banner.headline}</span>
+          <span class="ad-cta">${banner.cta}</span>
+        </div>
+      `;
+      const img = slotEl.querySelector(".ad-media");
+      if (img) {
+        img.addEventListener("error", () => {
+          slotEl.classList.add("ad-missing");
+        }, { once: true });
+        img.addEventListener("load", () => {
+          slotEl.classList.remove("ad-missing");
+        }, { once: true });
+      }
+    }
+
+    function getBannerState(slotEl) {
+      if (!slotEl) return null;
+      let state = bannerEvadeState.get(slotEl);
+      if (!state) {
+        state = { evadeCount: 0, settled: false, cooldownUntil: 0 };
+        bannerEvadeState.set(slotEl, state);
+      }
+      return state;
+    }
+
+    function applyRandomBannerCopy(slotEl) {
+      if (!slotEl) return;
+      const copy = BANNER_EVADE_COPY[Math.floor(Math.random() * BANNER_EVADE_COPY.length)];
+      const headlineEl = slotEl.querySelector(".ad-headline");
+      const ctaEl = slotEl.querySelector(".ad-cta");
+      if (headlineEl) headlineEl.textContent = copy.headline;
+      if (ctaEl) ctaEl.textContent = copy.cta;
+    }
+
+    function setInitialBannerPosition(slotEl) {
+      if (!slotEl) return;
+      slotEl.style.position = "fixed";
+      slotEl.style.top = "96px";
+      slotEl.style.left = slotEl.id === "ad-right-slot" ? `calc(100vw - ${slotEl.offsetWidth || 260}px - 16px)` : "16px";
+      slotEl.style.margin = "0";
+    }
+
+    function rectsOverlap(a, b) {
+      if (!a || !b) return false;
+      return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    }
+
+    function isVisibleRect(el) {
+      if (!el) return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) {
+        return false;
+      }
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }
+
+    function expandRect(rect, pad = 8) {
+      return {
+        left: rect.left - pad,
+        top: rect.top - pad,
+        right: rect.right + pad,
+        bottom: rect.bottom + pad
+      };
+    }
+
+    function getBannerBlockedRects(currentSlotEl) {
+      const blocked = [];
+      const pushRect = (el, pad = 10) => {
+        if (!el || !isVisibleRect(el)) return;
+        const rect = el.getBoundingClientRect();
+        blocked.push(expandRect(rect, pad));
+      };
+
+      // Explicit high-priority forbidden zones
+      pushRect(document.querySelector(".toolbar"), 12);
+      pushRect(document.getElementById("tutorial-pet"), 12);
+      pushRect(document.getElementById("pet-bubble"), 12);
+
+      // Generic interactive controls in current page, excluding ad slots themselves
+      const interactiveEls = document.querySelectorAll("button, a[href], input, select, textarea, [role='button']");
+      interactiveEls.forEach((el) => {
+        if (!(el instanceof Element)) return;
+        if (el === currentSlotEl) return;
+        if (el.closest(".ad-slot")) return;
+        pushRect(el, 8);
+      });
+
+      return blocked;
+    }
+
+    function overlapsAnyRect(candidateRect, rectList) {
+      if (!candidateRect || !Array.isArray(rectList) || rectList.length === 0) return false;
+      return rectList.some((rect) => rectsOverlap(candidateRect, rect));
+    }
+
+    function moveBannerWithinViewport(slotEl) {
+      if (!slotEl) return;
+      const rect = slotEl.getBoundingClientRect();
+      const width = Math.max(1, rect.width || slotEl.offsetWidth || 260);
+      const height = Math.max(1, rect.height || slotEl.offsetHeight || 140);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const minLeft = BANNER_EDGE_PADDING;
+      const minTop = BANNER_EDGE_PADDING;
+      const maxLeft = Math.max(minLeft, vw - width - BANNER_EDGE_PADDING);
+      const maxTop = Math.max(minTop, vh - height - BANNER_EDGE_PADDING);
+      const siblingEl = slotEl.id === "ad-left-slot" ? adRightSlot : adLeftSlot;
+      const siblingRect = siblingEl && siblingEl.style.display !== "none" ? siblingEl.getBoundingClientRect() : null;
+      const blockedRects = getBannerBlockedRects(slotEl);
+
+      let nextLeft = minLeft;
+      let nextTop = minTop;
+      let found = false;
+      for (let i = 0; i < 28; i++) {
+        const candidateLeft = minLeft + Math.random() * (maxLeft - minLeft);
+        const candidateTop = minTop + Math.random() * (maxTop - minTop);
+        const candidateRect = {
+          left: candidateLeft,
+          top: candidateTop,
+          right: candidateLeft + width,
+          bottom: candidateTop + height
+        };
+        if (!rectsOverlap(candidateRect, siblingRect) && !overlapsAnyRect(candidateRect, blockedRects)) {
+          nextLeft = candidateLeft;
+          nextTop = candidateTop;
+          found = true;
+          break;
+        }
+      }
+      if (!found) return;
+
+      slotEl.style.left = `${Math.round(nextLeft)}px`;
+      slotEl.style.top = `${Math.round(nextTop)}px`;
+    }
+
+    function clampBannerIntoViewport(slotEl) {
+      if (!slotEl || slotEl.style.display === "none") return;
+      const rect = slotEl.getBoundingClientRect();
+      const width = Math.max(1, rect.width || slotEl.offsetWidth || 260);
+      const height = Math.max(1, rect.height || slotEl.offsetHeight || 140);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const minLeft = BANNER_EDGE_PADDING;
+      const minTop = BANNER_EDGE_PADDING;
+      const maxLeft = Math.max(minLeft, vw - width - BANNER_EDGE_PADDING);
+      const maxTop = Math.max(minTop, vh - height - BANNER_EDGE_PADDING);
+      const currentLeft = Number.parseFloat(slotEl.style.left) || rect.left;
+      const currentTop = Number.parseFloat(slotEl.style.top) || rect.top;
+      const clampedLeft = Math.min(maxLeft, Math.max(minLeft, currentLeft));
+      const clampedTop = Math.min(maxTop, Math.max(minTop, currentTop));
+      slotEl.style.left = `${Math.round(clampedLeft)}px`;
+      slotEl.style.top = `${Math.round(clampedTop)}px`;
+    }
+
+    function evadeBannerClose(slotEl) {
+      if (!slotEl) return;
+      const state = getBannerState(slotEl);
+      if (!state || state.settled) return;
+      const now = Date.now();
+      if (state.cooldownUntil > now) return;
+      state.cooldownUntil = now + 180;
+      state.evadeCount += 1;
+      applyRandomBannerCopy(slotEl);
+      moveBannerWithinViewport(slotEl);
+      if (state.evadeCount >= BANNER_EVADE_LIMIT) {
+        state.settled = true;
+        slotEl.classList.add("ad-settled");
+      }
+    }
+
+    function tryCloseBanner(slotEl) {
+      if (!slotEl) return;
+      const state = getBannerState(slotEl);
+      if (!state) return;
+      if (!state.settled) {
+        evadeBannerClose(slotEl);
+        return;
+      }
+      slotEl.style.display = "none";
+      slotEl.setAttribute("aria-hidden", "true");
+      showTauntModal("Nice try. It finally settled, so this one is yours to close.");
+    }
+
+    function onBaitBannerClick(slotEl) {
+      if (!slotEl) return;
+      baitClicks += 1;
+      window.localStorage.setItem("baitClicks", String(baitClicks));
+      const tropeTag = slotEl.dataset.tropeTag || "unknown";
+      console.log(`[bait-ad] tropeTag=${tropeTag} clicks=${baitClicks}`);
+      let promptText = BAIT_MODAL_LINES[Math.floor(Math.random() * BAIT_MODAL_LINES.length)];
+      if (slotEl.id === "ad-left-slot") {
+        promptText = "ALLOW CAMERA TO CONTINUE";
+      }
+      showBaitModal(promptText, baitClicks, baitRouteThreshold);
+      if (baitClicks >= baitRouteThreshold && !baitAutoRouteTimer) {
+        baitAutoRouteTimer = window.setTimeout(() => {
+          routeToMatchFlow();
+        }, 1200);
+      }
+    }
+
+    function initBaitAds() {
+      const previewBanner = {
+        id: "preview-nurse",
+        type: "side",
+        src: "/static/ads/nurse.gif",
+        alt: "Nurse preview ad",
+        headline: "camera check required",
+        cta: "continue to call",
+        tropeTag: "preview-nurse"
+      };
+      renderBanner(adLeftSlot, previewBanner);
+      renderBanner(adRightSlot, previewBanner);
+
+      [adLeftSlot, adRightSlot].forEach((slotEl) => {
+        if (!slotEl) return;
+        setInitialBannerPosition(slotEl);
+        slotEl.addEventListener("click", (event) => {
+          const target = event.target;
+          if (target instanceof Element && target.closest(".ad-close-btn")) {
+            event.preventDefault();
+            event.stopPropagation();
+            tryCloseBanner(slotEl);
+            return;
+          }
+          onBaitBannerClick(slotEl);
+        });
+        slotEl.addEventListener("mouseover", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const closeBtn = target.closest(".ad-close-btn");
+          if (!closeBtn) return;
+          maybePlayCloseHoverTaunt(closeBtn, event);
+          evadeBannerClose(slotEl);
+        });
+      });
+    }
+
+    function fadeTutorialBgmTo(targetVolume, durationMs, onDone) {
+      if (!tutorialBgm) {
+        if (typeof onDone === "function") onDone();
+        return;
+      }
+      clearTutorialBgmFade();
+      const startVolume = tutorialBgm.volume;
+      const delta = targetVolume - startVolume;
+      const startedAt = Date.now();
+      const tickMs = 50;
+      if (durationMs <= 0 || Math.abs(delta) < 0.001) {
+        tutorialBgm.volume = targetVolume;
+        if (typeof onDone === "function") onDone();
+        return;
+      }
+      tutorialBgmFadeTimer = setInterval(() => {
+        const elapsed = Date.now() - startedAt;
+        const progress = Math.min(1, elapsed / durationMs);
+        tutorialBgm.volume = Math.max(0, Math.min(1, startVolume + delta * progress));
+        if (progress >= 1) {
+          clearTutorialBgmFade();
+          if (typeof onDone === "function") onDone();
+        }
+      }, tickMs);
+    }
+
+    function playTutorialBgm() {
+      if (!tutorialBgm) return;
+      clearTutorialBgmFade();
+      tutorialBgm.volume = 0;
+      tutorialBgm.currentTime = 0;
+      tutorialBgm.play().then(() => {
+        fadeTutorialBgmTo(0.8, 2000);
+      }).catch(() => {});
+    }
+
+    function stopTutorialBgmWithFade(onDone) {
+      if (!tutorialBgm) {
+        if (typeof onDone === "function") onDone();
+        return;
+      }
+      if (tutorialBgm.paused) {
+        tutorialBgm.currentTime = 0;
+        if (typeof onDone === "function") onDone();
+        return;
+      }
+      fadeTutorialBgmTo(0, 2000, () => {
+        tutorialBgm.pause();
+        tutorialBgm.currentTime = 0;
+        if (typeof onDone === "function") onDone();
+      });
+    }
+
+    function getStepIndexById(stepId) {
+      return TOUR_STEPS.findIndex((step) => step.id === stepId);
+    }
+
+    function getHelpItemByKey(key) {
+      return SKIPPED_HELP_ITEMS.find((item) => item.key === key) || null;
+    }
+
+    function shouldHideMiraNow() {
+      return hideMiraDesktop && window.innerWidth >= 641;
+    }
+
+    function applyMiraVisibility() {
+      if (!tutorialPet) return;
+      if (shouldHideMiraNow()) {
+        tutorialPet.classList.add("hidden");
+        tutorialPet.setAttribute("aria-hidden", "true");
+        if (showMiraBtn) {
+          showMiraBtn.classList.remove("hidden");
+        }
+        return;
+      }
+      if (showMiraBtn) {
+        showMiraBtn.classList.add("hidden");
+      }
+    }
+
+    function renderSkippedHelpMenu() {
+      if (!petBubble) return;
+      const preferredName = getPreferredPlayerName();
+      const greetingName = preferredName === "You" ? "darling" : preferredName;
+      const rows = SKIPPED_HELP_ITEMS.map((item) => {
+        const stepAttr = item.stepId ? ` data-step-id="${item.stepId}"` : "";
+        const actionAttr = item.action ? ` data-help-action="${item.action}"` : "";
+        return `<button type="button" class="pet-help-btn"${stepAttr}${actionAttr} data-help-key="${item.key}">${item.label}</button>`;
+      }).join("");
+      petBubble.innerHTML = `
+        <p class="pet-help-title">${greetingName}, Let me know how I can help? ฅ^•ﻌ•^ฅ</p>
+        <div class="pet-help-list">
+          ${rows}
+        </div>
+      `;
+    }
+
+    async function openTourFromHelp(stepId, helpKey) {
+      const stepIndex = getStepIndexById(stepId);
+      if (stepIndex < 0) return;
+      const helpItem = getHelpItemByKey(helpKey);
+      if (helpItem && (helpItem.previewTitle || helpItem.previewText)) {
+        helpPreviewContentOverride = {
+          title: helpItem.previewTitle || "",
+          text: helpItem.previewText || ""
+        };
+      } else {
+        helpPreviewContentOverride = null;
+      }
+      try {
+        await waitForFrameReady();
+        startTour(stepIndex, { helpPreview: true });
+      } catch (err) {
+        helpPreviewContentOverride = null;
+        if (petBubble) {
+          petBubble.textContent = "Lobby is still loading. Please try again in a moment.";
+        }
+      }
+    }
+
+    function getTourDoc() {
+      if (!lobbyFrame) return null;
+      try {
+        return lobbyFrame.contentDocument || lobbyFrame.contentWindow?.document || null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function waitForFrameReady(timeoutMs = 10000) {
+      return new Promise((resolve, reject) => {
+        const start = Date.now();
+        const timer = setInterval(() => {
+          const doc = getTourDoc();
+          if (doc && doc.readyState === "complete") {
+            clearInterval(timer);
+            resolve();
+            return;
+          }
+          if (Date.now() - start > timeoutMs) {
+            clearInterval(timer);
+            reject(new Error("Lobby frame was not ready in time."));
+          }
+        }, 120);
+      });
+    }
+
+    function getTargetRect(selector) {
+      const doc = getTourDoc();
+      if (!doc) return null;
+      const target = doc.querySelector(selector);
+      if (!target) return null;
+      const frameRect = lobbyFrame.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
+      return {
+        top: frameRect.top + rect.top,
+        left: frameRect.left + rect.left,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+
+    function setIframeTutorialNoFootage(enabled) {
+      const doc = getTourDoc();
+      if (!doc) return;
+      const styleId = "omitv-tutorial-no-footage-style";
+      let styleEl = doc.getElementById(styleId);
+
+      if (enabled) {
+        if (!styleEl) {
+          styleEl = doc.createElement("style");
+          styleEl.id = styleId;
+          styleEl.textContent = "#ghost-media, #ghost-jumpscare { display: none !important; }";
+          doc.head.appendChild(styleEl);
+        }
+        const ghostMedia = doc.getElementById("ghost-media");
+        if (ghostMedia && typeof ghostMedia.pause === "function") {
+          ghostMedia.pause();
+          ghostMedia.removeAttribute("src");
+          if (typeof ghostMedia.load === "function") {
+            ghostMedia.load();
+          }
+        }
+        const ghostJumpscare = doc.getElementById("ghost-jumpscare");
+        if (ghostJumpscare && typeof ghostJumpscare.pause === "function") {
+          ghostJumpscare.pause();
+        }
+        return;
+      }
+
+      if (styleEl) {
+        styleEl.remove();
+      }
+    }
+
+    function applySpotlight(rect) {
+      if (!rect) return;
+      const pad = 10;
+      const top = Math.max(0, rect.top - pad);
+      const left = Math.max(0, rect.left - pad);
+      const width = rect.width + pad * 2;
+      const height = rect.height + pad * 2;
+      lastTargetRect = { top, left, width, height };
+
+      tourSpotlight.style.top = `${top}px`;
+      tourSpotlight.style.left = `${left}px`;
+      tourSpotlight.style.width = `${width}px`;
+      tourSpotlight.style.height = `${height}px`;
+
+      tourRing.style.top = `${top - 2}px`;
+      tourRing.style.left = `${left - 2}px`;
+      tourRing.style.width = `${width + 4}px`;
+      tourRing.style.height = `${height + 4}px`;
+    }
+
+    function setSpotlightVisible(visible) {
+      const next = visible ? "block" : "none";
+      tourSpotlight.style.display = next;
+      tourRing.style.display = next;
+    }
+
+    function placeTooltip(rect, placement) {
+      if (placement === "viewport_top_left") {
+        tourTooltip.style.left = "12px";
+        tourTooltip.style.top = "12px";
+        return;
+      }
+      if (!rect) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const ttWidth = Math.min(350, Math.floor(vw * 0.88));
+      const ttHeight = 170;
+      const gap = 14;
+
+      // Prefer top-left, then bottom-right.
+      let left = rect.left - ttWidth - gap;
+      let top = rect.top - ttHeight - gap;
+      if (left < 12 || top < 12) {
+        left = rect.left + rect.width + gap;
+        top = rect.top + rect.height + gap;
+      }
+      if (left + ttWidth > vw - 12) left = vw - ttWidth - 12;
+      if (left < 12) left = 12;
+      if (top + ttHeight > vh - 12) top = vh - ttHeight - 12;
+      if (top < 12) top = 12;
+
+      tourTooltip.style.left = `${left}px`;
+      tourTooltip.style.top = `${top}px`;
+    }
+
+    function setBlockers(rect, enabled) {
+      const blockers = [blockerTop, blockerLeft, blockerRight, blockerBottom];
+      blockers.forEach((b) => {
+        b.style.display = enabled ? "block" : "none";
+      });
+      if (!enabled || !rect) return;
+
+      const top = rect.top;
+      const left = rect.left;
+      const right = rect.left + rect.width;
+      const bottom = rect.top + rect.height;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      blockerTop.style.top = "0px";
+      blockerTop.style.left = "0px";
+      blockerTop.style.width = `${vw}px`;
+      blockerTop.style.height = `${Math.max(0, top)}px`;
+
+      blockerLeft.style.top = `${top}px`;
+      blockerLeft.style.left = "0px";
+      blockerLeft.style.width = `${Math.max(0, left)}px`;
+      blockerLeft.style.height = `${Math.max(0, rect.height)}px`;
+
+      blockerRight.style.top = `${top}px`;
+      blockerRight.style.left = `${Math.min(vw, right)}px`;
+      blockerRight.style.width = `${Math.max(0, vw - right)}px`;
+      blockerRight.style.height = `${Math.max(0, rect.height)}px`;
+
+      blockerBottom.style.top = `${Math.min(vh, bottom)}px`;
+      blockerBottom.style.left = "0px";
+      blockerBottom.style.width = `${vw}px`;
+      blockerBottom.style.height = `${Math.max(0, vh - bottom)}px`;
+    }
+
+    function clearStepAction() {
+      if (typeof cleanupCurrentStep === "function") {
+        cleanupCurrentStep();
+      }
+      cleanupCurrentStep = null;
+    }
+
+    function setNextEnabled(enabled) {
+      tourNextBtn.disabled = !enabled;
+    }
+
+    function setPetIntroMode(enabled) {
+      if (!tutorialPet) return;
+      tutorialPet.classList.toggle("pet-intro-mode", enabled);
+      if (!enabled) {
+        tutorialPet.style.left = "";
+        tutorialPet.style.top = "";
+      }
+    }
+
+    function placePetAboveTooltip() {
+      if (!tutorialPet || !tourTooltip) return;
+      const tipRect = tourTooltip.getBoundingClientRect();
+      const petSize = 128;
+      const margin = 10;
+      const maxLeft = window.innerWidth - petSize - 12;
+      const targetLeft = Math.max(12, Math.min(maxLeft, tipRect.left + tipRect.width - petSize));
+      const targetTop = Math.max(12, tipRect.top - petSize - margin);
+      tutorialPet.style.left = `${targetLeft}px`;
+      tutorialPet.style.top = `${targetTop}px`;
+    }
+
+    function isFinishStep(step) {
+      return Boolean(step && step.id === "finish");
+    }
+
+    function applyTourModeControls(step, stepIndex) {
+      if (helpPreviewMode) {
+        tourBackBtn.style.display = "none";
+        tourNextBtn.style.display = "inline-block";
+        tourNextBtn.textContent = "Close";
+        tourNextBtn.disabled = false;
+        return;
+      }
+      tourBackBtn.style.display = "inline-block";
+      tourNextBtn.style.display = "inline-block";
+      tourBackBtn.disabled = stepIndex === 0;
+      applyTourControlLabels(step);
+      setNextEnabled(step.requiredAction.type === "info_next");
+    }
+
+    function applyTourControlLabels(step) {
+      if (isFinishStep(step)) {
+        tourBackBtn.textContent = "Start Over";
+        tourNextBtn.textContent = "Close";
+        return;
+      }
+      tourBackBtn.textContent = "Back";
+      tourNextBtn.textContent = "Next";
+    }
+
+    function ensureTarget(selector, timeoutMs = 5000) {
+      return new Promise((resolve) => {
+        const start = Date.now();
+        const timer = setInterval(() => {
+          const rect = getTargetRect(selector);
+          if (rect && rect.width > 0 && rect.height > 0) {
+            clearInterval(timer);
+            resolve(rect);
+            return;
+          }
+          if (Date.now() - start > timeoutMs) {
+            clearInterval(timer);
+            resolve(null);
+          }
+        }, 120);
+      });
+    }
+
+    function checkWaitConditions(waitFor) {
+      const doc = getTourDoc();
+      if (!doc) return false;
+      return waitFor.every((rule) => {
+        const el = doc.querySelector(rule.selector);
+        if (!el) return false;
+        const text = (el.textContent || "").trim();
+        if (rule.textIncludes && !text.includes(rule.textIncludes)) return false;
+        if (rule.textIncludesAny && !rule.textIncludesAny.some((v) => text.includes(v))) return false;
+        if (rule.textNotEmpty && text.length === 0) return false;
+        if (rule.classIncludes && !el.classList.contains(rule.classIncludes)) return false;
+        if (rule.classNotIncludes && el.classList.contains(rule.classNotIncludes)) return false;
+        return true;
+      });
+    }
+
+    async function runStep(stepIndex) {
+      if (!tourActive) return;
+      const step = TOUR_STEPS[stepIndex];
+      if (!step) return;
+
+      clearStepAction();
+      tourStepIndex = stepIndex;
+      const displayTitle = helpPreviewMode && helpPreviewContentOverride?.title
+        ? helpPreviewContentOverride.title
+        : step.title;
+      const displayText = helpPreviewMode && helpPreviewContentOverride?.text
+        ? helpPreviewContentOverride.text
+        : step.text;
+      tourTitle.textContent = displayTitle;
+      tourText.innerHTML = displayText;
+      applyTourModeControls(step, stepIndex);
+      const useSpotlight = step.disableSpotlight !== true;
+      const usePetIntro = step.id === "welcome";
+      setPetIntroMode(usePetIntro);
+
+      if (!useSpotlight) {
+        setSpotlightVisible(false);
+        setBlockers(lastTargetRect, false);
+        placeTooltip(null, step.tooltipPlacement);
+      } else {
+        setSpotlightVisible(true);
+      }
+
+      const rect = useSpotlight ? await ensureTarget(step.targetSelector) : null;
+      if (!tourActive) return;
+      if (useSpotlight && !rect) {
+        if (helpPreviewMode) {
+          setSpotlightVisible(false);
+          setBlockers(lastTargetRect, false);
+          placeTooltip(null, step.tooltipPlacement);
+          return;
+        }
+        // Skip missing target safely.
+        if (stepIndex < TOUR_STEPS.length - 1) {
+          runStep(stepIndex + 1);
+        } else {
+          stopTour();
+        }
+        return;
+      }
+
+      if (useSpotlight) {
+        applySpotlight(rect);
+        placeTooltip(lastTargetRect, step.tooltipPlacement);
+        setBlockers(lastTargetRect, true);
+      }
+      if (usePetIntro) {
+        placePetAboveTooltip();
+      }
+
+      const doc = getTourDoc();
+      if (!doc) return;
+      if (helpPreviewMode) return;
+      const action = step.requiredAction;
+
+      if (action.type === "click") {
+        const target = doc.querySelector(action.selector || step.targetSelector);
+        if (!target) return;
+        let completed = false;
+
+        if (action.resetToAriaPressed) {
+          const currentPressed = target.getAttribute("aria-pressed");
+          if (currentPressed !== action.resetToAriaPressed) {
+            target.click();
+          }
+        }
+
+        const completeAction = () => {
+          if (completed || !tourActive) return;
+          completed = true;
+          if (action.autoAdvance && stepIndex < TOUR_STEPS.length - 1) {
+            runStep(stepIndex + 1);
+            return;
+          }
+          setNextEnabled(true);
+        };
+
+        const clickHandler = () => {
+          if (action.expectTextIncludes) {
+            const text = (target.textContent || "").trim();
+            if (!text.includes(action.expectTextIncludes)) return;
+          }
+          if (action.expectAriaPressed) {
+            const pressed = target.getAttribute("aria-pressed");
+            if (pressed !== action.expectAriaPressed) return;
+          }
+          completeAction();
+        };
+
+        target.addEventListener("click", clickHandler);
+        let statusWatcher = null;
+        if (action.autoAdvance && action.expectTextIncludes) {
+          statusWatcher = setInterval(() => {
+            const text = (target.textContent || "").trim();
+            if (!text.includes(action.expectTextIncludes)) {
+              completeAction();
+            }
+          }, 120);
+        }
+
+        cleanupCurrentStep = () => {
+          target.removeEventListener("click", clickHandler);
+          if (statusWatcher) {
+            clearInterval(statusWatcher);
+          }
+        };
+      } else if (action.type === "state_wait") {
+        const started = Date.now();
+        const minWaitMs = Number.isFinite(action.minWaitMs) ? Math.max(0, action.minWaitMs) : 0;
+        const timeoutMs = Math.max(action.timeoutMs || 12000, minWaitMs);
+        let completed = false;
+        const completeWait = () => {
+          if (completed || !tourActive) return;
+          completed = true;
+          if (action.autoAdvance && stepIndex < TOUR_STEPS.length - 1) {
+            runStep(stepIndex + 1);
+            return;
+          }
+          setNextEnabled(true);
+        };
+        const timer = setInterval(() => {
+          const elapsed = Date.now() - started;
+          if (checkWaitConditions(action.waitFor) && elapsed >= minWaitMs) {
+            clearInterval(timer);
+            completeWait();
+            return;
+          }
+          if (elapsed > timeoutMs) {
+            clearInterval(timer);
+            completeWait();
+          }
+        }, 140);
+        cleanupCurrentStep = () => {
+          clearInterval(timer);
+        };
+      }
+    }
+
+    function stopTour() {
+      tourActive = false;
+      clearStepAction();
+      tourLayer.classList.add("hidden");
+      tourLayer.setAttribute("aria-hidden", "true");
+      setPetIntroMode(false);
+      helpPreviewMode = false;
+      helpPreviewContentOverride = null;
+      setBlockers(lastTargetRect, false);
+      lastTargetRect = null;
+      stopTutorialBgmWithFade();
+      setBaitSuspended(false);
+    }
+
+    function endTutorialToHelpMenu() {
+      skippedHelpMode = true;
+      stopTour();
+      exitTutorialModeToLive();
+      showPet();
+    }
+
+    function exitTutorialModeToLive() {
+      // "Yes - Tutorial" only controls tutorial phase.
+      // After tutorial ends, switch iframe back to live /app flow with footage.
+      if (!activeLobbyTutorialMode) {
+        setIframeTutorialNoFootage(false);
+        setDvdOverlayActive(true);
+        return;
+      }
+      activeLobbyTutorialMode = false;
+      setDvdOverlayActive(true);
+      const nextSrc = buildMatchUrl({ tutorialMode: false });
+      if (lobbyFrame && lobbyFrame.src !== nextSrc) {
+        lobbyFrame.src = nextSrc;
+      }
+      waitForFrameReady()
+        .then(() => {
+          setIframeTutorialNoFootage(false);
+        })
+        .catch(() => {});
+    }
+
+    function startTour(initialStepIndex = 0, options = {}) {
+      tourActive = true;
+      helpPreviewMode = Boolean(options.helpPreview);
+      setBaitSuspended(true);
+      tourLayer.classList.remove("hidden");
+      tourLayer.setAttribute("aria-hidden", "false");
+      runStep(initialStepIndex);
+    }
+
+    function rerenderTourPosition() {
+      if (!tourActive || tourStepIndex < 0) return;
+      const step = TOUR_STEPS[tourStepIndex];
+      if (!step) return;
+      if (step.disableSpotlight === true) {
+        setSpotlightVisible(false);
+        setBlockers(lastTargetRect, false);
+        placeTooltip(null, step.tooltipPlacement);
+        if (step.id === "welcome") {
+          setPetIntroMode(true);
+          placePetAboveTooltip();
+        } else {
+          setPetIntroMode(false);
+        }
+        return;
+      }
+      setSpotlightVisible(true);
+      const rect = getTargetRect(step.targetSelector);
+      if (!rect) return;
+      applySpotlight(rect);
+      placeTooltip(lastTargetRect, step.tooltipPlacement);
+      setBlockers(lastTargetRect, true);
+      if (step.id === "welcome") {
+        setPetIntroMode(true);
+        placePetAboveTooltip();
+      } else {
+        setPetIntroMode(false);
+      }
+    }
+
+    function relayTourKeyToIframe(e) {
+      if (!tourActive || tourStepIndex < 0) return;
+      const step = TOUR_STEPS[tourStepIndex];
+      if (!step) return;
+      if (e.code !== "Space" && e.code !== "Escape") return;
+
+      const doc = getTourDoc();
+      if (!doc) return;
+      const callBtn = doc.querySelector("#callToggleBtn");
+      if (!callBtn) return;
+      const btnText = (callBtn.textContent || "").trim();
+
+      if (e.code === "Space" && step.id === "match_click" && btnText.includes("MATCH")) {
+        e.preventDefault();
+        callBtn.click();
+        return;
+      }
+
+      if (e.code === "Escape" && step.id === "hangup_click" && btnText.includes("HANG UP")) {
+        e.preventDefault();
+        callBtn.click();
+      }
+    }
+
+    function showFirst() {
+      if (identityModal && !identityModal.classList.contains("hidden")) {
+        return;
+      }
+      firstModal.classList.remove("hidden");
+      tutorialModal.classList.add("hidden");
+    }
+
+    function showGuide() {
+      if (identityModal && !identityModal.classList.contains("hidden")) {
+        return;
+      }
+      firstModal.classList.add("hidden");
+      tutorialModal.classList.remove("hidden");
+    }
+
+    function showPet(message) {
+      if (!tutorialPet) return;
+      if (shouldHideMiraNow()) {
+        tutorialPet.classList.add("hidden");
+        tutorialPet.setAttribute("aria-hidden", "true");
+        return;
+      }
+      tutorialPet.classList.remove("hidden");
+      tutorialPet.setAttribute("aria-hidden", "false");
+      if (skippedHelpMode) {
+        renderSkippedHelpMenu();
+        return;
+      }
+      if (petBubble && message) {
+        petBubble.textContent = message;
+      }
+    }
+
+    function enterLobbyWithPet(message, options = {}) {
+      const overlay = document.querySelector(".onboarding-overlay");
+      if (overlay) {
+        overlay.classList.add("hidden");
+      }
+      if (lobbyPreview) {
+        lobbyPreview.classList.remove("hidden");
+        lobbyPreview.setAttribute("aria-hidden", "false");
+      }
+      activeLobbyTutorialMode = Boolean(options.tutorialMode);
+      const nextSrc = buildMatchUrl({ tutorialMode: activeLobbyTutorialMode });
+      if (lobbyFrame && lobbyFrame.src !== nextSrc) {
+        lobbyFrame.src = nextSrc;
+      }
+      setDvdOverlayActive(!activeLobbyTutorialMode);
+      showPet(message);
+    }
+
+    if (showFirstBtn) {
+      showFirstBtn.addEventListener("click", showFirst);
+    }
+    if (showGuideBtn) {
+      showGuideBtn.addEventListener("click", showGuide);
+    }
+    if (identityContinueBtn) {
+      identityContinueBtn.addEventListener("click", submitIdentity);
+    }
+    if (identityBindGoogleBtn) {
+      identityBindGoogleBtn.addEventListener("click", () => {
+        setIdentityNote("Google binding is optional and not configured yet. Continue as guest for now.", "success");
+      });
+    }
+    if (playerNameInput) {
+      playerNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          submitIdentity();
+        }
+      });
+      const storedName = sanitizePlayerName(window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY) || "");
+      if (storedName) {
+        playerNameInput.value = storedName;
+        currentPlayerName = storedName;
+        const nextSrc = buildMatchUrl({ tutorialMode: activeLobbyTutorialMode });
+        if (lobbyFrame && lobbyFrame.src !== nextSrc) {
+          lobbyFrame.src = nextSrc;
+        }
+        setIdentityNote(`Loaded previous name: ${storedName}`, "success");
+      }
+      playerNameInput.focus();
+    }
+    if (showMiraBtn) {
+      showMiraBtn.addEventListener("click", () => {
+        hideMiraDesktop = false;
+        applyMiraVisibility();
+        showPet("Mira icon restored.");
+      });
+    }
+    initBaitAds();
+    initDvdOverlayBanner();
+    window.addEventListener("resize", () => {
+      applyMiraVisibility();
+      clampBannerIntoViewport(adLeftSlot);
+      clampBannerIntoViewport(adRightSlot);
+      clampDvdOverlayIntoViewport();
+    });
+    applyMiraVisibility();
+    if (baitModalClose) {
+      baitModalClose.addEventListener("click", () => {
+        hideBaitModal();
+      });
+    }
+    if (baitModalCta) {
+      baitModalCta.addEventListener("click", () => {
+        if (baitModalMode === "taunt") {
+          hideBaitModal();
+          return;
+        }
+        routeToMatchFlow();
+      });
+    }
+    if (petBubble) {
+      petBubble.addEventListener("click", (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const helpBtn = target.closest(".pet-help-btn");
+        if (!helpBtn) return;
+        const action = helpBtn.getAttribute("data-help-action");
+        if (action === "hide_mira_desktop") {
+          hideMiraDesktop = true;
+          if (tourActive) {
+            stopTour();
+          }
+          applyMiraVisibility();
+          return;
+        }
+        if (action === "close") {
+          if (tourActive) {
+            stopTour();
+          }
+          if (petBubble) {
+            petBubble.textContent = "Standby mode active. Hover me anytime for quick hints.";
+          }
+          return;
+        }
+        const stepId = helpBtn.getAttribute("data-step-id");
+        const helpKey = helpBtn.getAttribute("data-help-key");
+        if (!stepId) return;
+        openTourFromHelp(stepId, helpKey);
+      });
+    }
+
+    if (!tourBoundHandlers) {
+      tourBackBtn.addEventListener("click", () => {
+        if (!tourActive) return;
+        if (helpPreviewMode) return;
+        const step = TOUR_STEPS[tourStepIndex];
+        if (isFinishStep(step)) {
+          runStep(0);
+          return;
+        }
+        if (tourStepIndex > 0) {
+          runStep(tourStepIndex - 1);
+        }
+      });
+
+      tourNextBtn.addEventListener("click", () => {
+        if (!tourActive || tourNextBtn.disabled) return;
+        if (helpPreviewMode) {
+          endTutorialToHelpMenu();
+          return;
+        }
+        const step = TOUR_STEPS[tourStepIndex];
+        if (isFinishStep(step)) {
+          endTutorialToHelpMenu();
+          return;
+        }
+        if (tourStepIndex < TOUR_STEPS.length - 1) {
+          runStep(tourStepIndex + 1);
+        } else {
+          stopTour();
+        }
+      });
+
+      tourCloseBtn.addEventListener("click", () => {
+        endTutorialToHelpMenu();
+      });
+      window.addEventListener("resize", rerenderTourPosition);
+      window.addEventListener("scroll", rerenderTourPosition, true);
+      window.addEventListener("keydown", relayTourKeyToIframe);
+      if (lobbyFrame) {
+        lobbyFrame.addEventListener("load", rerenderTourPosition);
+      }
+      tourBoundHandlers = true;
+    }
+
+    if (firstUseYesBtn) {
+      firstUseYesBtn.addEventListener("click", async () => {
+        skippedHelpMode = false;
+        setPetIntroMode(true);
+        playTutorialBgm();
+        setBaitSuspended(true);
+        enterLobbyWithPet("Tutorial mode on. Hover me anytime for quick hints.", { tutorialMode: true });
+        try {
+          await waitForFrameReady();
+          setIframeTutorialNoFootage(true);
+          startTour();
+        } catch (err) {
+          setPetIntroMode(false);
+          stopTutorialBgmWithFade();
+          setBaitSuspended(false);
+          if (petBubble) {
+            petBubble.textContent = "Lobby is still loading. Please try again in a moment.";
+          }
+        }
+      });
+    }
+    if (firstUseNoBtn) {
+      firstUseNoBtn.addEventListener("click", () => {
+        skippedHelpMode = true;
+        setPetIntroMode(false);
+        enterLobbyWithPet("", { tutorialMode: false });
+        waitForFrameReady().then(() => {
+          setIframeTutorialNoFootage(false);
+        }).catch(() => {});
+      });
+    }
+    if (tutorialStartBtn) {
+      tutorialStartBtn.addEventListener("click", () => {
+        stopTutorialBgmWithFade(() => {
+          window.location.href = buildMatchUrl({ tutorialMode: false });
+        });
+      });
+    }
+  </script>
+</body>
+</html>
